@@ -54,11 +54,11 @@ class SoundManager(SoundControler):
 
     def print_scale_info(self, action):
         if action == 'playing':
-            logging = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_time_playing))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
+            log = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_time_playing))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
         elif action == 'pausing':
-            logging = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
+            log = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
 
-        print(logging, end='')
+        print(log, end='')
 
     def set_current_audio_name(self, audio_path, color_chrs_num=22):
         audio_name = os.path.basename(audio_path)
@@ -96,6 +96,7 @@ class SoundManager(SoundControler):
         if self.audio_files:
             self.play_file(self.audio_files[self.current_audio_position])
         else:
+            mark_current_tab('-zsh')
             sys.exit()
 
     def select_random_audio_files(self, current_audio_files):
