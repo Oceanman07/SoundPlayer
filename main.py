@@ -1,0 +1,62 @@
+import os
+import argparse
+
+from ext.soundplayer import SoundPlayer
+from ext.utils import find_url_from_yt_title, download_audio_from_yt
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-d', '--dir', dest='dir_path', help="Directory path containing audio files")
+    parser.add_argument('-f', '--file', dest='file_path', help="Path to a single audio file")
+    parser.add_argument('-y', '--yt_objc', dest='yt_objc', help='Title or URL of YouTube audio')
+    parser.add_argument('-s', dest='saving_audio', action='store_true', help='Saving the YouTube audio (default delete)')
+    parser.add_argument('-m', '--max-files', dest='max_audio_files', type=int, default=10, help="Maximum number of audio files to play")
+    parser.add_argument('-r', '--repeat', dest='allow_repeats', action='store_true', help="Allow repeats of audio files")
+    parser.add_argument('-l', '--sleep', dest='allow_sleep', action='store_true', help="Allow the machine to sleep after playing the final file")
+    
+    args = parser.parse_args()
+    return args
+
+def check_args(args, parser):
+    main_args = [args.dir_path, args.file_path, args.yt_objc]
+
+    if not any(main_args):
+        parser.error("Either -d/--dir or -f/--file or -y/--yt_objc must be provided")
+    if sum([bool(arg) for arg in main_args]) > 1:
+        parser.error("Only one of -d/--dir or -f/--file or -y/--yt_objc can be provided")
+
+def main():
+    args = parse_args()
+
+    player = SoundPlayer(
+        max_audio_files=args.max_audio_files,
+        allow_repeats=args.allow_repeats, 
+        allow_sleep=args.allow_sleep,
+    )
+
+    yt_objc = args.yt_objc
+    if yt_objc:
+        if yt_objc.startswith('https://www.youtube.com/'):
+            url = yt_objc
+        else:
+            url = find_url_from_yt_title(yt_objc)
+
+        print(f'[SoundPlayer]: downloading.. {url}', end='', flush=True)
+        audio_path = download_audio_from_yt(url)
+        player.play_file(audio_path)
+
+        if not args.saving_audio:
+            os.remove(audio_path)
+
+    elif args.file_path:
+        player.play_file(args.file_path)
+
+    elif args.dir_path:
+        player.play_files_in_directory(args.dir_path)
+
+    player.keep_alive()
+
+
+if __name__ == '__main__':
+    main()
