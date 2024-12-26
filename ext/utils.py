@@ -1,49 +1,41 @@
 import os
-import re
-import logging
+import random
 import subprocess
 
-import yt_dlp
-import requests
 from mutagen.mp3 import MP3
-
-logger = logging.getLogger('yt_dlp')
-logger.setLevel(logging.CRITICAL)
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
 
-def download_audio_from_yt(url):
-    ydl_opts = {
-        'format': 'bestaudio/best',
-        'postprocessors': [
-            {
-                'key': 'FFmpegExtractAudio',
-                'preferredcodec': 'mp3',
-                'preferredquality': '192',
-            }
-        ],
-        'logger': logger
-    }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info_dict = ydl.extract_info(url, download=False)
-        title = info_dict.get('title', 'N/A')
-    
-    outtmpl = os.path.join(os.getcwd(), title)
-    ydl_opts['outtmpl'] = outtmpl
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        ydl.download([url])
-    return outtmpl + '.mp3'
+class AudioSelector:
+    def __init__(self, max_audio_files, allow_repeats):
+        self.max_audio_files = max_audio_files
+        self.allow_repeats = allow_repeats
 
-def find_url_from_yt_title(url_or_title):
-    query = 'https://www.youtube.com/results?search_query=' + '+'.join(url_or_title.split())
+    def _select_random_audio_files(self, current_audio_files):
+        if self.allow_repeats:
+            audio_files = random.choices(current_audio_files, k=self.max_audio_files)
+            return audio_files
+        else:
+            random.shuffle(current_audio_files)
 
-    response = requests.get(query)
-    content = re.search(pattern=r'"videoId":".*?"', string=str(response.content))
+            non_repeated_audio_files = []
+            for audio in current_audio_files:
+                if audio not in non_repeated_audio_files:
+                    non_repeated_audio_files.append(audio)
+                    
+            return non_repeated_audio_files[:self.max_audio_files]
 
-    id = str(content.group()).replace('"', '').split(':')[1]
-    return f'https://www.youtube.com/watch?v={id}'
+    def select(self, dir_path):
+        current_audio_files = []
+        for path in os.listdir(dir_path):
+            if is_mp3(path):
+                audio_path = os.path.join(dir_path, path)
+                current_audio_files.append(audio_path)
+
+        audio_files = self._select_random_audio_files(current_audio_files)
+        return audio_files
 
 def get_file_ext(file):
     return os.path.splitext(os.path.basename(file))[-1]

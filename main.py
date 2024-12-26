@@ -2,7 +2,8 @@ import os
 import argparse
 
 from ext.soundplayer import SoundPlayer
-from ext.utils import find_url_from_yt_title, download_audio_from_yt
+from ext.utils import AudioSelector
+from ext.youtube import find_url_from_yt_title, download_audio_from_yt
 
 
 def parse_args():
@@ -29,11 +30,7 @@ def check_args(args, parser):
 def main():
     args = parse_args()
 
-    player = SoundPlayer(
-        max_audio_files=args.max_audio_files,
-        allow_repeats=args.allow_repeats, 
-        allow_sleep=args.allow_sleep,
-    )
+    player = SoundPlayer(allow_sleep=args.allow_sleep)
 
     yt_objc = args.yt_objc
     if yt_objc:
@@ -53,7 +50,12 @@ def main():
         player.play_file(args.file_path)
 
     elif args.dir_path:
-        player.play_files_in_directory(args.dir_path)
+        selector = AudioSelector(
+            max_audio_files=args.max_audio_files,
+            allow_repeats=args.allow_repeats,
+        )
+        audio_files = selector.select(args.dir_path)
+        player.play_mutiple_files(audio_files)
 
     player.keep_alive()
 

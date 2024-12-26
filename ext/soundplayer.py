@@ -10,8 +10,9 @@ from pynput.keyboard import Listener
 from .pid import *
 from .utils import *
 
-class SoundControler:
+class SoundManager:
     def __init__(self):
+        self.is_paused = False
         pygame.mixer.init()
 
     def play_sound(self, audio):
@@ -29,14 +30,11 @@ class SoundControler:
     def quit_mixer(self):
         pygame.mixer.quit()
 
-class SoundManager(SoundControler):
-    def __init__(self, max_audio_files, allow_repeats, allow_sleep):
+class SoundControler(SoundManager):
+    def __init__(self, allow_sleep):
         super().__init__()
-        self.max_audio_files = max_audio_files
-        self.allow_repeats = allow_repeats
         self.allow_sleep = allow_sleep
         self.audio_files = []
-        self.is_paused = False
         self.play_next_song_timer = None
         self.scale_timer = None
         self.current_audio_name = ''
@@ -54,11 +52,11 @@ class SoundManager(SoundControler):
 
     def print_scale_info(self, action):
         if action == 'playing':
-            log = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_time_playing))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
+            printing = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_time_playing))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
         elif action == 'pausing':
-            log = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
+            printing = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
 
-        print(log, end='')
+        print(printing, end='')
 
     def set_current_audio_name(self, audio_path, color_chrs_num=22):
         audio_name = os.path.basename(audio_path)
@@ -91,33 +89,14 @@ class SoundManager(SoundControler):
         self.load_scale()
         self.trigger_play_next_song_timer(round(self.current_audio_length))
 
-    def play_files_in_directory(self, dir_path):
-        self.load_audio_files_in_directory(dir_path)
-        if self.audio_files:
+    def play_mutiple_files(self, audio_files):
+        if audio_files:
+            self.audio_files = audio_files
             self.play_file(self.audio_files[self.current_audio_position])
         else:
             mark_current_tab('-zsh')
+            self.quit_mixer()
             sys.exit()
-
-    def select_random_audio_files(self, current_audio_files):
-        if self.allow_repeats:
-            self.audio_files = random.choices(current_audio_files, k=self.max_audio_files)
-        else:
-            random.shuffle(current_audio_files)
-            audio_files = []
-            for audio in current_audio_files:
-                if audio not in audio_files:
-                    audio_files.append(audio)
-            self.audio_files = audio_files[:self.max_audio_files]
-
-    def load_audio_files_in_directory(self, dir_path):
-        current_audio_files = []
-        for path in os.listdir(dir_path):
-            if is_mp3(path):
-                audio_path = os.path.join(dir_path, path)
-                current_audio_files.append(audio_path)
-
-        self.select_random_audio_files(current_audio_files)
 
     def play_next_song(self):
         self.current_audio_position = self.current_audio_position + 1
@@ -176,13 +155,14 @@ class SoundManager(SoundControler):
         else:
             sys.exit()
 
-class SoundPlayer(SoundManager):
-    def __init__(self, max_audio_files, allow_repeats, allow_sleep):
+class SoundPlayer(SoundControler):
+    def __init__(self, allow_sleep):
+        self.listener = None
         self.current_window_pid = get_active_window_pid()
         self.current_playing_tab = 'SoundPlayer (' + str(random.randint(1000, 9999)) + ')'
         mark_current_tab(self.current_playing_tab)
-        super().__init__(max_audio_files, allow_repeats, allow_sleep)
-        self.listener = None
+
+        super().__init__(allow_sleep)
 
     def key_enter(self):
         self.quit()
@@ -203,8 +183,7 @@ class SoundPlayer(SoundManager):
     def key_space(self):
         if not self.is_paused:
             self.pause()
-            if self.play_next_song_timer is not None:
-                self.play_next_song_timer.cancel()
+            self.play_next_song_timer.cancel()
             self.print_scale_info('pausing')
         else:
             self.unpause()
