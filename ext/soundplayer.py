@@ -12,8 +12,8 @@ from .utils import *
 
 class SoundManager:
     def __init__(self):
-        self.is_paused = False
         pygame.mixer.init()
+        self.is_paused = False
 
     def play_sound(self, audio):
         pygame.mixer.music.load(audio)
@@ -36,57 +36,55 @@ class SoundControler(SoundManager):
         self.allow_sleep = allow_sleep
         self.audio_files = []
         self.play_next_song_timer = None
-        self.scale_timer = None
+        self.load_timing_timer = None
         self.current_audio_name = ''
         self.current_audio_position = 0
         self.current_audio_length = 0
-        self.current_time_playing = 0
+        self.current_playing_time = -1
         self.the_rest_of_current_audio_length = 0
-        self.terminal_columns = get_terminal_columns()
 
-    def reset_current_track(self):
-        self.is_paused = False
-        self.current_audio_name = ''
-        self.current_audio_length = 0
-        self.current_time_playing = 0
+    def update_play_time(self):
+        self.the_rest_of_current_audio_length = self.the_rest_of_current_audio_length - 1
+        self.current_playing_time = self.current_playing_time + 1
 
-    def print_scale_info(self, action):
+    def print_timing_info(self, action):
         if action == 'playing':
-            printing = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_time_playing))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
+            printing = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_playing_time))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
         elif action == 'pausing':
             printing = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
 
         print(printing, end='')
 
-    def set_current_audio_name(self, audio_path, color_chrs_num=22):
+    def load_timing(self):
+        if self.is_paused:
+            self.print_timing_info('pausing')
+        else:
+            self.update_play_time()
+            if self.current_playing_time <= self.current_audio_length:
+                self.print_timing_info('playing')
+
+        self.load_timing_timer = threading.Timer(interval=1, function=self.load_timing)
+        self.load_timing_timer.start()
+
+    def set_current_audio_name(self, audio_path):
         audio_name = os.path.basename(audio_path)
-        if len(audio_name) >= self.terminal_columns - color_chrs_num:
-            self.current_audio_name = audio_name[:self.terminal_columns - color_chrs_num] + '...'
+        if len(audio_name) >= FITTED_TERMINAL_COLUMNS:
+            self.current_audio_name = audio_name[:FITTED_TERMINAL_COLUMNS] + '...'
         else:
             self.current_audio_name = audio_name
 
-    def load_scale(self):
-        if self.is_paused:
-            self.print_scale_info('pausing')
-        else:
-            self.the_rest_of_current_audio_length = self.the_rest_of_current_audio_length - 1
-            self.current_time_playing = self.current_time_playing + 1
-            if self.current_time_playing <= self.current_audio_length:
-                self.print_scale_info('playing')
-
-        self.scale_timer = threading.Timer(interval=1, function=self.load_scale)
-        self.scale_timer.start()
+    def init_new_audio_info_track(self, audio_path):
+        self.current_audio_length = self.the_rest_of_current_audio_length = get_audio_length(audio_path)
+        self.set_current_audio_name(audio_path)
 
     def trigger_play_next_song_timer(self, interval):
         self.play_next_song_timer = threading.Timer(interval=interval, function=self.play_next_song)
         self.play_next_song_timer.start()
 
     def play_file(self, audio_path):
-        self.reset_current_track()
-        self.set_current_audio_name(audio_path)
-        self.current_audio_length = self.the_rest_of_current_audio_length = get_audio_length(audio_path)
+        self.init_new_audio_info_track(audio_path)
         self.play_sound(audio_path)
-        self.load_scale()
+        self.load_timing()
         self.trigger_play_next_song_timer(round(self.current_audio_length))
 
     def play_mutiple_files(self, audio_files):
@@ -94,23 +92,28 @@ class SoundControler(SoundManager):
             self.audio_files = audio_files
             self.play_file(self.audio_files[self.current_audio_position])
         else:
-            mark_current_tab('-zsh')
-            self.quit_mixer()
-            sys.exit()
+            self.quit()
+
+    def reset_current_track(self):
+        self.is_paused = False
+        self.current_audio_name = ''
+        self.current_audio_length = 0
+        self.current_playing_time = -1
+        self.the_rest_of_current_audio_length = 0
+        
+        if self.play_next_song_timer is not None: # cancel the previous timer
+            self.play_next_song_timer.cancel() 
+
+        if self.load_timing_timer is not None:
+            self.load_timing_timer.cancel()
 
     def play_next_song(self):
         self.current_audio_position = self.current_audio_position + 1
 
         if self.current_audio_position < len(self.audio_files):
-            if self.play_next_song_timer is not None: # cancel the previous timer
-                self.play_next_song_timer.cancel() 
-
-            if self.scale_timer is not None:
-                self.scale_timer.cancel()
-
+            self.reset_current_track()
             next_song = self.audio_files[self.current_audio_position]
             self.play_file(next_song)
-
         else:
             self.quit()
 
@@ -118,15 +121,9 @@ class SoundControler(SoundManager):
         self.current_audio_position = self.current_audio_position - 1
 
         if self.current_audio_position >= 0:
-            if self.play_next_song_timer is not None: # cancel the previous timer
-                self.play_next_song_timer.cancel() 
-
-            if self.scale_timer is not None:
-                self.scale_timer.cancel()
-
+            self.reset_current_track()
             previous_song = self.audio_files[self.current_audio_position]
             self.play_file(previous_song)
-
         else:
             self.current_audio_position = self.current_audio_position + 1
 
@@ -144,8 +141,8 @@ class SoundControler(SoundManager):
 
         if self.play_next_song_timer is not None:
             self.play_next_song_timer.cancel()
-        if self.scale_timer is not None:
-            self.scale_timer.cancel()
+        if self.load_timing_timer is not None:
+            self.load_timing_timer.cancel()
 
         self.listener.stop()
         self.quit_mixer()
@@ -172,7 +169,7 @@ class SoundPlayer(SoundControler):
 
     def key_c(self):
         os.system('clear')
-        self.print_scale_info('playing')
+        self.print_timing_info('playing')
 
     def key_right(self):
         self.play_next_song()
@@ -184,11 +181,11 @@ class SoundPlayer(SoundControler):
         if not self.is_paused:
             self.pause()
             self.play_next_song_timer.cancel()
-            self.print_scale_info('pausing')
+            self.print_timing_info('pausing')
         else:
             self.unpause()
             self.trigger_play_next_song_timer(round(self.the_rest_of_current_audio_length))
-            self.print_scale_info('playing')
+            self.print_timing_info('playing')
 
     def key_r(self):
         if self.audio_files:

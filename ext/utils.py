@@ -8,6 +8,14 @@ LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
 
 
+def get_terminal_columns():
+    columns = subprocess.check_output('tput cols', shell=True).decode().strip()
+    return int(columns)
+
+TERMINAL_COLUMNS = get_terminal_columns()
+CHRS_COLOR_NUM = 22 # For example: \r\033[K in printing makes the timing info have more chrs and dont fit the terminal culumns
+FITTED_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
+
 class AudioSelector:
     def __init__(self, max_audio_files, allow_repeats):
         self.max_audio_files = max_audio_files
@@ -81,7 +89,3 @@ def convert_seconds(seconds):
         return _format_minutes(seconds)
     else:
         return _format_hours(seconds)
-
-def get_terminal_columns():
-    columns = subprocess.check_output('tput cols', shell=True).decode().strip()
-    return int(columns)
