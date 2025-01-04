@@ -194,7 +194,7 @@ class SoundPlayer(SoundControler):
             self.print_timing_info('pausing')
         else:
             self.unpause()
-            self.trigger_play_next_audio_timer(round(self.the_rest_of_current_audio_length))
+            self.trigger_timer(round(self.the_rest_of_current_audio_length), self.play_next_audio)
             self.print_timing_info('playing')
 
     def key_r(self):
