@@ -2,13 +2,16 @@ import psutil
 import platform
 import subprocess
 
+MACOS = 'Darwin'
+WINDOWS = 'Windows'
+
+
 CURRENT_SYSTEM = platform.system()
 
-
-if CURRENT_SYSTEM == 'Darwin':
+if CURRENT_SYSTEM == MACOS:
     import Quartz
 
-elif CURRENT_SYSTEM == 'Windows':
+elif CURRENT_SYSTEM == WINDOWS:
     import ctypes
     from ctypes import wintypes
 
@@ -43,9 +46,9 @@ def _get_Windows_window_pid():
     return pid.value if pid.value else 'NotFoundBro'
 
 def get_active_window_pid():
-    if CURRENT_SYSTEM == 'Darwin':
+    if CURRENT_SYSTEM == MACOS:
         return _get_macOS_window_pid()
-    elif CURRENT_SYSTEM == 'Windows':
+    elif CURRENT_SYSTEM == WINDOWS:
         return _get_Windows_window_pid()
     
 def is_playing_window(current_window_pid):
@@ -53,9 +56,11 @@ def is_playing_window(current_window_pid):
     return current_process == current_window_pid
 
 def mark_current_tab(tab_name):
-    subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
+    if CURRENT_SYSTEM == MACOS:
+        subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
 
 def is_playing_tab(tab_name):
-    window_name = _get_macOS_window_name()
-    current_checker = subprocess.check_output(f"""osascript -e 'tell application "{window_name}" to get name of front window'""", shell=True)
-    return tab_name == current_checker.decode().strip()
+    if CURRENT_SYSTEM == MACOS:
+        window_name = _get_macOS_window_name()
+        current_checker = subprocess.check_output(f"""osascript -e 'tell application "{window_name}" to get name of front window'""", shell=True)
+        return tab_name == current_checker.decode().strip()
