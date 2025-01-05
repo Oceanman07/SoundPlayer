@@ -52,11 +52,11 @@ class SoundControler(SoundManager):
 
     def print_timing_info(self, action):
         if action == 'playing':
-            printing = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_playing_time))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
+            logger = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.current_playing_time))}/{convert_seconds(self.current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.current_audio_name}{Style.RESET_ALL}'
         elif action == 'pausing':
-            printing = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
+            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.current_audio_name}'
 
-        print(printing, end='')
+        print(logger, end='')
 
     def load_timing(self):
         if self.is_paused:
@@ -109,6 +109,7 @@ class SoundControler(SoundManager):
         if timer is not None:
             if timer.is_alive():
                 timer.cancel()
+                timer = None 
 
     def reset_current_track(self):
         self.is_paused = False
@@ -157,8 +158,8 @@ class SoundControler(SoundManager):
         print(UP_FRONT_LINE, end='')
 
         self.reset_current_track()
+        self.quit_mixer() # quit mixer before stop listener to avoid trace trap 
         self.listener.stop()
-        self.quit_mixer()
         
         if self.allow_sleep:
             sleep()
@@ -224,6 +225,9 @@ class SoundPlayer(SoundControler):
                 key_handler = key_methods.get(string_key, None)
                 if key_handler:
                     key_handler()
+
+                del string_key, key_handler
+        del key
 
     def keep_alive(self):
         with Listener(on_press=self.handle_key_event) as self.listener:
