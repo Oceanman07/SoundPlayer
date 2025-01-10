@@ -21,7 +21,7 @@ class AudioSelector:
         self.max_audio_files = max_audio_files
         self.allow_repeats = allow_repeats
 
-    def _select_random_audio_files(self, current_audio_files):
+    def __select_random_audio_files(self, current_audio_files):
         if self.allow_repeats:
             audio_files = random.choices(current_audio_files, k=self.max_audio_files)
             return audio_files
@@ -42,7 +42,7 @@ class AudioSelector:
                 audio_path = os.path.join(dir_path, path)
                 current_audio_files.append(audio_path)
 
-        audio_files = self._select_random_audio_files(current_audio_files)
+        audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
 
 def get_file_ext(file):
@@ -67,15 +67,15 @@ def get_audio_length(audio):
 def sleep():
     subprocess.call(['pmset', 'sleepnow'])
 
-def _format_seconds(seconds):
+def __format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'
 
-def _format_minutes(seconds):
+def __format_minutes(seconds):
     minute = seconds // 60
     second = seconds % 60
     return f'{str(minute).zfill(2)}:{str(second).zfill(2)}'
 
-def _format_hours(seconds):
+def __format_hours(seconds):
     hour = seconds // 3600
     leftover_seconds = seconds % 3600
     minute = leftover_seconds // 60
@@ -84,8 +84,8 @@ def _format_hours(seconds):
     
 def convert_seconds(seconds):
     if seconds < 60:
-        return _format_seconds(seconds)
+        return __format_seconds(seconds)
     elif seconds < 3600:
-        return _format_minutes(seconds)
+        return __format_minutes(seconds)
     else:
-        return _format_hours(seconds)
+        return __format_hours(seconds)

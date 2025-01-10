@@ -16,8 +16,6 @@ elif CURRENT_SYSTEM == WINDOWS:
     from ctypes import wintypes
 
     user32 = ctypes.WinDLL('user32', use_last_error=True)
-
-    # Function prototypes from the Windows API
     user32.GetForegroundWindow.restype = wintypes.HWND
     user32.GetWindowThreadProcessId.restype = wintypes.DWORD
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
@@ -37,6 +35,7 @@ def _get_macOS_window_name():
     )
     for window in macOS_windows_info:
         if window.get('kCGWindowLayer') == 0:
+            # the active window is listed first (following by order)
             return window.get('kCGWindowOwnerName', 'NotFoundBro')
 
 def _get_Windows_window_pid():
