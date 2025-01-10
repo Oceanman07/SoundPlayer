@@ -1,8 +1,11 @@
 import os
+import sys
 import argparse
 
+from colorama import Style
+
 from ext.sound_player import SoundPlayer
-from ext.utils import AudioSelector
+from ext.utils import AudioSelector, is_audio
 from ext.youtube import find_url_from_yt_title, download_audio_from_yt
 
 
@@ -54,7 +57,7 @@ def main():
         else:
             url = find_url_from_yt_title(yt_objc)
 
-        print(f'[SoundPlayer]: downloading.. {url}', end='', flush=True)
+        print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
         audio_path = download_audio_from_yt(url)
         player.play_file(audio_path)
 
@@ -62,7 +65,11 @@ def main():
             os.remove(audio_path)
 
     elif args.file_path:
-        player.play_file(args.file_path)
+        if is_audio(args.file_path):
+            player.play_file(args.file_path)
+        else:
+            print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Only support MP3, M4A, WAVE file')
+            sys.exit()
 
     elif args.dir_path:
         selector = AudioSelector(
@@ -70,7 +77,11 @@ def main():
             allow_repeats=args.allow_repeats,
         )
         audio_files = selector.select(args.dir_path)
-        player.play_mutiple_files(audio_files)
+        if audio_files:
+            player.play_mutiple_files(audio_files)
+        else:
+            print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (Only support MP3, M4A, WAVE file)')
+            sys.exit()
 
     player.keep_alive()
 

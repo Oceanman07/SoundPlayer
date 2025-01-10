@@ -2,28 +2,28 @@ import os
 import random
 import subprocess
 
-from mutagen.mp3 import MP3
+from tinytag import TinyTag
+
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
 
-
-def get_terminal_columns():
+def __get_terminal_columns():
     columns = subprocess.check_output('tput cols', shell=True).decode().strip()
     return int(columns)
 
-TERMINAL_COLUMNS = get_terminal_columns()
+TERMINAL_COLUMNS = __get_terminal_columns()
 CHRS_COLOR_NUM = 22 # For example: \r\033[K in printing makes the timing info have more chrs and dont fit the terminal culumns
 FITTED_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
 
 class AudioSelector:
     def __init__(self, max_audio_files, allow_repeats):
-        self.max_audio_files = max_audio_files
-        self.allow_repeats = allow_repeats
+        self.__max_audio_files = max_audio_files
+        self.__allow_repeats = allow_repeats
 
     def __select_random_audio_files(self, current_audio_files):
-        if self.allow_repeats:
-            audio_files = random.choices(current_audio_files, k=self.max_audio_files)
+        if self.__allow_repeats:
+            audio_files = random.choices(current_audio_files, k=self.__max_audio_files)
             return audio_files
         else:
             random.shuffle(current_audio_files)
@@ -33,29 +33,37 @@ class AudioSelector:
                 if audio not in non_repeated_audio_files:
                     non_repeated_audio_files.append(audio)
                     
-            return non_repeated_audio_files[:self.max_audio_files]
+            return non_repeated_audio_files[:self.__max_audio_files]
 
     def select(self, dir_path):
         current_audio_files = []
         for path in os.listdir(dir_path):
-            if is_mp3(path):
+            if is_audio(path):
                 audio_path = os.path.join(dir_path, path)
                 current_audio_files.append(audio_path)
 
         audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
-
-def get_file_ext(file):
-    return os.path.splitext(os.path.basename(file))[-1]
-
-def is_mp3(path):
-    ext_file = get_file_ext(path)
-    if ext_file == '.mp3':
-        return True
     
+class AudioType:
+    MP3 = '.mp3'
+    WAVE = '.wav'
+    M4A = '.m4a'
+
+def __get_file_ext(file_path):
+    return os.path.splitext(os.path.basename(file_path))[-1]
+ 
+def is_audio(path):
+    file_ext = __get_file_ext(path)
+    if file_ext in (AudioType.MP3, AudioType.WAVE, AudioType.M4A):
+        return True
+
+def __get_audio_length(audio_path):
+    audio_info = TinyTag.get(audio_path)
+    return audio_info.duration
+
 def get_audio_length(audio):
-    audio_info = MP3(audio).info
-    audio_length = audio_info.length
+    audio_length = __get_audio_length(audio)
 
     string_length = str(audio_length).split('.')
     first_demical = int(string_length[1][0])

@@ -55,7 +55,7 @@ class SoundControler(SoundManager):
         elif action == 'pausing':
             logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.__current_audio_name}'
 
-        print(logger, end='')
+        print(logger, end='', flush=True)
 
     def __load_timing(self):
         if self.is_paused:
@@ -97,11 +97,12 @@ class SoundControler(SoundManager):
             self.__trigger_quit_timer(self.__current_audio_length)
 
     def play_mutiple_files(self, audio_files):
-        if audio_files:
-            self.audio_files = audio_files
-            self.play_file(self.audio_files[self.__current_audio_position], auto_play_next_audio=True)
+        self.audio_files = audio_files
+        if len(self.audio_files) == 1:
+            auto_play_next_audio = False
         else:
-            self.quit()
+            auto_play_next_audio = True
+        self.play_file(self.audio_files[self.__current_audio_position], auto_play_next_audio=auto_play_next_audio)
 
     def __cancel_timer(self, timer):
         if timer is not None:
@@ -135,7 +136,7 @@ class SoundControler(SoundManager):
                 self.play_file(next_song, auto_play_next_audio=True)
 
     def play_previous_audio(self):
-        if self.__current_audio_position >= 0 and len(self.audio_files) != 0:
+        if self.__current_audio_position > 0 and len(self.audio_files) > 1:
             self.__is_final_song = False
             self.__reset_current_track()
 
