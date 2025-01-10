@@ -31,6 +31,7 @@ def parse_args():
     parser.add_argument('-l', '--sleep', dest='allow_sleep', action='store_true', help="Allow the machine to sleep after playing the final file")
     
     args = parser.parse_args()
+    check_args(args, parser)
     return args
 
 def check_args(args, parser):
@@ -42,8 +43,8 @@ def check_args(args, parser):
         parser.error("Only one of -d/--dir or -f/--file or -y/--yt_objc can be provided")
     if not args.yt_objc and args.saving_audio:
         parser.error("-s/--save-audio only goes with -y/--yt_objc")
-    if args.yt_objc and (args.max_audio_files or args.repeat):
-        parser.error("Either -m/--max-audio-files or -r/--repeat cannot go with -y/--yt_objc")
+    if args.yt_objc and args.allow_repeats:
+        parser.error("-r/--repeat cannot go with -y/--yt_objc")
 
 def main():
     args = parse_args()
