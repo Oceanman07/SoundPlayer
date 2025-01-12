@@ -48,7 +48,7 @@ def check_args(args, parser):
     if args.yt_objc and args.allow_repeats:
         parser.error("-r/--repeat cannot go with -y/--yt_objc")
 
-def play():
+def main():
     args = parse_args()
 
     player = SoundPlayer(allow_sleep=args.allow_sleep)
@@ -88,12 +88,6 @@ def play():
             sys.exit()
 
     controller.keep_alive()
-
-def main():
-    try:
-        play()
-    finally:
-        mark_current_tab('-zsh')
 
 if __name__ == '__main__':
     main()

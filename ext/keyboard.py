@@ -3,7 +3,7 @@ import random
 
 from pynput.keyboard import Listener
 
-from .utils import UP_FRONT_LINE
+from .utils import DEFAULT_TAB_NAME, UP_FRONT_LINE
 from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window
 
 
@@ -19,6 +19,7 @@ class KeyboardController:
         if self.__sound_player.is_playing():
             self.__sound_player.quit(True)
         self.__listener.stop()
+        mark_current_tab(DEFAULT_TAB_NAME)
         print(UP_FRONT_LINE, end='')
 
     def __key_right(self):

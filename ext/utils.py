@@ -4,6 +4,7 @@ import subprocess
 
 from tinytag import TinyTag
 
+DEFAULT_TAB_NAME = '-zsh'
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
