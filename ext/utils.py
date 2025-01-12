@@ -14,7 +14,7 @@ def __get_terminal_columns():
 
 TERMINAL_COLUMNS = __get_terminal_columns()
 CHRS_COLOR_NUM = 22 # For example: \r\033[K in printing makes the timing info have more chrs and dont fit the terminal culumns
-FITTED_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
+FIT_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
 
 class AudioSelector:
     def __init__(self, max_audio_files, allow_repeats):

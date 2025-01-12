@@ -4,10 +4,8 @@ import threading
 
 import pygame
 from colorama import Fore, Style
-from pynput.keyboard import Listener
 
-from .pid import *
-from .utils import *
+from .utils import FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds, sleep, get_audio_length
 
 class SoundManager:
     def __init__(self):
@@ -29,12 +27,12 @@ class SoundManager:
     def quit_mixer(self):
         pygame.mixer.quit()
 
-class SoundControler(SoundManager):
+class SoundPlayer(SoundManager):
     def __init__(self, allow_sleep):
         super().__init__()
         self.__allow_sleep = allow_sleep
         self.audio_files = []
-        self.listener = None
+        self.__is_playing = True
         self.__play_next_audio_timer = None
         self.__load_timing_timer = None
         self.__quit_timer = None
@@ -69,8 +67,8 @@ class SoundControler(SoundManager):
 
     def __set_current_audio_name(self, audio_path):
         audio_name = os.path.basename(audio_path)
-        if len(audio_name) >= FITTED_TERMINAL_COLUMNS:
-            self.__current_audio_name = audio_name[:FITTED_TERMINAL_COLUMNS] + '...'
+        if len(audio_name) >= FIT_TERMINAL_COLUMNS:
+            self.__current_audio_name = audio_name[:FIT_TERMINAL_COLUMNS] + '...'
         else:
             self.__current_audio_name = audio_name
 
@@ -148,87 +146,35 @@ class SoundControler(SoundManager):
     def pause_and_resume(self):
         if not self.is_paused:
             self.pause()
+            self.__print_timing_info('pausing')
             self.__cancel_timer(self.__play_next_audio_timer)
             self.__cancel_timer(self.__quit_timer)
-            self.__print_timing_info('pausing')
         else:
             self.unpause()
+            self.__print_timing_info('playing')
             if self.__is_final_song:
                 self.__trigger_quit_timer(self.__the_rest_of_current_audio_length)
             else:
                 self.__trigger_play_next_audio_timer(self.__the_rest_of_current_audio_length)
-            self.__print_timing_info('playing')
 
     def shuffel(self):
         random.shuffle(self.audio_files)
 
-    def remove_current_song(self):
+    def remove_current_audio(self):
         self.audio_files.remove(self.audio_files[self.__current_audio_position])
         self.__current_audio_position = self.__current_audio_position - 1
         self.play_next_audio()
 
-    def quit(self):
-        mark_current_tab('-zsh')
-        print(UP_FRONT_LINE, end='')
+    def is_playing(self):
+        return self.__is_playing
 
+    def quit(self, signal_from_keyboard=False):
+        if not signal_from_keyboard:
+            print(f"{LINE_FLUST}[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Press 'enter' to quit", end='')
+
+        self.__is_playing = False
         self.__reset_current_track()
-        self.quit_mixer() # quit mixer before stop listener to avoid trace trap 
-        self.listener.stop()
+        self.quit_mixer() # quit mixer before stop listener (controller) to avoid trace trap 
         
         if self.__allow_sleep:
             sleep()
-
-class SoundPlayer(SoundControler):
-    def __init__(self, allow_sleep):
-        super().__init__(allow_sleep)
-        self.__current_window_pid = get_active_window_pid()
-        self.__current_playing_tab = 'SoundPlayer (' + str(random.randint(1000, 9999)) + ')'
-        mark_current_tab(self.__current_playing_tab)
-
-    def __key_enter(self):
-        self.quit()
-
-    def __key_s(self):
-        self.shuffel()
-
-    def __key_c(self):
-        os.system('clear')
-        self.__print_timing_info('playing')
-
-    def __key_right(self):
-        self.play_next_audio()
-
-    def __key_left(self):
-        self.play_previous_audio()
-
-    def __key_space(self):
-       self.pause_and_resume()
-
-    def __key_r(self):
-        if self.audio_files:
-            self.remove_current_song()
-        else:
-            self.quit()
-
-    def __handle_key_event(self, key):
-        if is_playing_window(self.__current_window_pid):
-            if is_playing_tab(self.__current_playing_tab):
-                string_key = str(key)
-                key_methods = {
-                    'Key.right': self.__key_right,
-                    'Key.left' : self.__key_left,
-                    'Key.space': self.__key_space,
-                    'Key.enter': self.__key_enter,
-                    "'s'"      : self.__key_s,
-                    "'c'"      : self.__key_c,
-                    "'r'"      : self.__key_r,
-                }
-                key_handler = key_methods.get(string_key, None)
-                if key_handler:
-                    key_handler()
-
-        del key
-
-    def keep_alive(self):
-        with Listener(on_press=self.__handle_key_event) as self.listener:
-            self.listener.join()

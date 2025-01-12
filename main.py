@@ -5,7 +5,9 @@ import argparse
 from colorama import Style
 
 from ext.sound_player import SoundPlayer
+from ext.keyboard import KeyboardController
 from ext.utils import AudioSelector, is_audio
+from ext.pid import mark_current_tab
 from ext.youtube import find_url_from_yt_title, download_audio_from_yt
 
 
@@ -46,10 +48,11 @@ def check_args(args, parser):
     if args.yt_objc and args.allow_repeats:
         parser.error("-r/--repeat cannot go with -y/--yt_objc")
 
-def main():
+def play():
     args = parse_args()
 
     player = SoundPlayer(allow_sleep=args.allow_sleep)
+    controller = KeyboardController(player)
 
     yt_objc = args.yt_objc
     if yt_objc:
@@ -84,8 +87,13 @@ def main():
             print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (Only support MP3, M4A, WAVE file)')
             sys.exit()
 
-    player.keep_alive()
+    controller.keep_alive()
 
+def main():
+    try:
+        play()
+    finally:
+        mark_current_tab('-zsh')
 
 if __name__ == '__main__':
     main()
