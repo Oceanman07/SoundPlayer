@@ -1,5 +1,6 @@
 import os
 import random
+import platform
 import subprocess
 
 from tinytag import TinyTag
@@ -8,6 +9,16 @@ DEFAULT_TAB_NAME = '-zsh'
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
+
+MACOS = 'Darwin'
+WINDOWS = 'Windows'
+CURRENT_SYSTEM = platform.system()
+
+def is_macOS():
+    return CURRENT_SYSTEM == MACOS
+
+def is_Windows():
+    return CURRENT_SYSTEM == WINDOWS
 
 def __get_terminal_columns():
     columns = subprocess.check_output('tput cols', shell=True).decode().strip()
@@ -75,6 +86,9 @@ def get_audio_length(audio):
 
 def sleep():
     subprocess.call(['pmset', 'sleepnow'])
+
+def clear_screen():
+    os.system('clear')
 
 def __format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'

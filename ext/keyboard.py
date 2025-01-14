@@ -1,9 +1,8 @@
-import os
 import random
 
 from pynput.keyboard import Listener
 
-from .utils import DEFAULT_TAB_NAME, UP_FRONT_LINE
+from .utils import DEFAULT_TAB_NAME, UP_FRONT_LINE, clear_screen
 from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window
 
 
@@ -32,13 +31,13 @@ class KeyboardController:
        self.__sound_player.pause_and_resume()
 
     def __key_s(self):
-        self.__sound_player.shuffel()
+        self.__sound_player.shuffel_audio_files()
 
     def __key_c(self):
-        os.system('clear')
+        clear_screen()
 
     def __key_r(self):
-        if len(self.__sound_player.audio_files) > 1:
+        if self.__sound_player.get_num_audio_files() > 1:
             self.__sound_player.remove_current_audio()
         else:
             self.__key_enter()

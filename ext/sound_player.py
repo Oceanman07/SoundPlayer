@@ -10,18 +10,24 @@ from .utils import FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds, sleep, get
 class SoundManager:
     def __init__(self):
         pygame.mixer.init()
-        self.is_paused = False
+        self.__is_paused = False
 
     def play_sound(self, audio):
         pygame.mixer.music.load(audio)
         pygame.mixer.music.play()
 
+    def is_paused(self):
+        return self.__is_paused
+
+    def reset_pausing(self):
+        self.__is_paused = False
+
     def pause(self):
-        self.is_paused = True
+        self.__is_paused = True
         pygame.mixer.music.pause()
 
     def unpause(self):
-        self.is_paused = False
+        self.__is_paused = False
         pygame.mixer.music.unpause()
 
     def quit_mixer(self):
@@ -31,7 +37,7 @@ class SoundPlayer(SoundManager):
     def __init__(self, allow_sleep):
         super().__init__()
         self.__allow_sleep = allow_sleep
-        self.audio_files = []
+        self.__audio_files = []
         self.__is_playing = True
         self.__play_next_audio_timer = None
         self.__load_timing_timer = None
@@ -56,7 +62,7 @@ class SoundPlayer(SoundManager):
         print(logger, end='', flush=True)
 
     def __load_timing(self):
-        if self.is_paused:
+        if self.is_paused():
             self.__print_timing_info('pausing')
         else:
             self.__update_play_time()
@@ -95,12 +101,12 @@ class SoundPlayer(SoundManager):
             self.__trigger_quit_timer(self.__current_audio_length)
 
     def play_mutiple_files(self, audio_files):
-        self.audio_files = audio_files
-        if len(self.audio_files) == 1:
+        self.__audio_files = audio_files
+        if self.get_num_audio_files() == 1:
             auto_play_next_audio = False
         else:
             auto_play_next_audio = True
-        self.play_file(self.audio_files[self.__current_audio_position], auto_play_next_audio=auto_play_next_audio)
+        self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio=auto_play_next_audio)
 
     def __cancel_timer(self, timer):
         if timer is not None:
@@ -109,7 +115,7 @@ class SoundPlayer(SoundManager):
                 timer = None 
 
     def __reset_current_track(self):
-        self.is_paused = False
+        self.reset_pausing()
 
         self.__current_audio_name = ''
         self.__current_audio_length = 0
@@ -121,30 +127,30 @@ class SoundPlayer(SoundManager):
         self.__cancel_timer(self.__quit_timer)
 
     def play_next_audio(self):
-        if self.__current_audio_position + 1 < len(self.audio_files):
+        if self.__current_audio_position + 1 < self.get_num_audio_files():
             self.__reset_current_track()
 
             self.__current_audio_position = self.__current_audio_position + 1
-            next_song = self.audio_files[self.__current_audio_position]
+            next_song = self.__audio_files[self.__current_audio_position]
             
-            if self.__current_audio_position + 1 == len(self.audio_files):
+            if self.__current_audio_position + 1 == self.get_num_audio_files():
                 # play the final audio then quit
                 self.play_file(next_song, auto_play_next_audio=False)
             else:
                 self.play_file(next_song, auto_play_next_audio=True)
 
     def play_previous_audio(self):
-        if self.__current_audio_position > 0 and len(self.audio_files) > 1:
+        if self.__current_audio_position > 0:
             self.__is_final_song = False
             self.__reset_current_track()
 
             self.__current_audio_position = self.__current_audio_position - 1
-            previous_song = self.audio_files[self.__current_audio_position]
+            previous_song = self.__audio_files[self.__current_audio_position]
 
             self.play_file(previous_song, auto_play_next_audio=True)
 
     def pause_and_resume(self):
-        if not self.is_paused:
+        if not self.is_paused():
             self.pause()
             self.__print_timing_info('pausing')
             self.__cancel_timer(self.__play_next_audio_timer)
@@ -157,16 +163,19 @@ class SoundPlayer(SoundManager):
             else:
                 self.__trigger_play_next_audio_timer(self.__the_rest_of_current_audio_length)
 
-    def shuffel(self):
-        random.shuffle(self.audio_files)
+    def shuffel_audio_files(self):
+        random.shuffle(self.__audio_files)
 
     def remove_current_audio(self):
-        self.audio_files.remove(self.audio_files[self.__current_audio_position])
+        self.__audio_files.remove(self.__audio_files[self.__current_audio_position])
         self.__current_audio_position = self.__current_audio_position - 1
         self.play_next_audio()
 
     def is_playing(self):
         return self.__is_playing
+
+    def get_num_audio_files(self):
+        return len(self.__audio_files)
 
     def quit(self, signal_from_keyboard=False):
         if not signal_from_keyboard:
@@ -174,7 +183,7 @@ class SoundPlayer(SoundManager):
 
         self.__is_playing = False
         self.__reset_current_track()
-        self.quit_mixer() # quit mixer before stop listener (controller) to avoid trace trap 
+        self.quit_mixer() 
         
         if self.__allow_sleep:
             sleep()

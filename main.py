@@ -7,7 +7,6 @@ from colorama import Style
 from ext.sound_player import SoundPlayer
 from ext.keyboard import KeyboardController
 from ext.utils import AudioSelector, is_audio
-from ext.pid import mark_current_tab
 from ext.youtube import find_url_from_yt_title, download_audio_from_yt
 
 
