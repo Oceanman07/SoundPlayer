@@ -3,13 +3,14 @@ import random
 from pynput.keyboard import Listener
 
 from .utils import DEFAULT_TAB_NAME, UP_FRONT_LINE, clear_screen
-from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window
+from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window, get_active_window_name
 
 
 class KeyboardController:
     def __init__(self, sound_player):
         self.__sound_player = sound_player
         self.__current_window_pid = get_active_window_pid()
+        self.__current_window_name = get_active_window_name()
         self.__current_playing_tab = 'SoundPlayer (' + str(random.randint(1000, 9999)) + ')'
         mark_current_tab(self.__current_playing_tab)
         self.__listener = None
@@ -44,7 +45,7 @@ class KeyboardController:
 
     def __handle_key_event(self, key):
         if is_playing_window(self.__current_window_pid):
-            if is_playing_tab(self.__current_playing_tab):
+            if is_playing_tab(self.__current_window_name, self.__current_playing_tab):
                 string_key = str(key)
                 key_methods = {
                     'Key.right': self.__key_right,

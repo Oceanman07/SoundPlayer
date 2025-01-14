@@ -15,8 +15,8 @@ def parse_args():
         description=
     '''How to play:\n\
     [key.space]: pause and resume\n\
-    [key.left]: play the previous audio\n\
     [key.right]: play the next audio\n\
+    [key.left]: play the previous audio\n\
     [s]: shuffel audio positions\n\
     [r]: remove current audio\n\
     [c]: clear screen\n\
