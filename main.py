@@ -4,10 +4,10 @@ import argparse
 
 from colorama import Style
 
-from ext.sound_player import SoundPlayer
-from ext.keyboard import KeyboardController
-from ext.utils import AudioSelector, is_audio
-from ext.youtube import find_url_from_yt_title, download_audio_from_yt
+from sound_player import SoundPlayer
+from keyboard import KeyboardController
+from utils import AudioSelector, is_audio
+from youtube import find_url_from_yt_title, download_audio_from_yt
 
 
 def parse_args():

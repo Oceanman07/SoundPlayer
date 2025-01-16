@@ -2,8 +2,9 @@ import random
 
 from pynput.keyboard import Listener
 
-from .utils import DEFAULT_TAB_NAME, UP_FRONT_LINE, clear_screen
-from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window, get_active_window_name
+from utils import DEFAULT_TAB_NAME, UP_FRONT_LINE, clear_screen
+from pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window, \
+      get_active_window_name
 
 
 class KeyboardController:
