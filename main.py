@@ -1,4 +1,5 @@
 import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'hide' # hide support prompt from pygame
 import sys
 import argparse
 
@@ -8,7 +9,6 @@ from sound_player import SoundPlayer
 from keyboard import KeyboardController
 from utils import AudioSelector, is_audio
 from youtube import find_url_from_yt_title, download_audio_from_yt
-
 
 def parse_args():
     parser = argparse.ArgumentParser(
