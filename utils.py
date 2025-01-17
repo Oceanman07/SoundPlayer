@@ -39,11 +39,7 @@ class AudioSelector:
             return audio_files
         else:
             random.shuffle(current_audio_files)
-
-            non_repeated_audio_files = []
-            for audio in current_audio_files:
-                if audio not in non_repeated_audio_files:
-                    non_repeated_audio_files.append(audio)
+            non_repeated_audio_files = list(set(current_audio_files))
                     
             return non_repeated_audio_files[:self.__max_audio_files]
 
