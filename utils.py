@@ -88,7 +88,10 @@ def sleep():
     subprocess.call(['pmset', 'sleepnow'])
 
 def clear_screen():
-    os.system('clear')
+    if is_macOS():
+        os.system('clear')
+    elif is_Windows():
+        os.system('cls')
 
 def __format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'
