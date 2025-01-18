@@ -1,13 +1,13 @@
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'hide' # hide support prompt from pygame
-import sys
 import argparse
 
 from colorama import Style
 
 from sound_player import SoundPlayer
 from keyboard import KeyboardController
-from utils import AudioSelector, is_audio
+from pid import mark_current_tab
+from utils import DEFAULT_TAB_NAME, AudioSelector, is_audio
 from youtube import find_url_from_yt_title, download_audio_from_yt
 
 def parse_args():
@@ -47,50 +47,65 @@ def check_args(args, parser):
     if args.yt_objc and args.allow_repeats:
         parser.error("-r/--repeat cannot go with -y/--yt_objc")
 
-def main():
+def process_yt_objc(args, sound_player):
+    yt_objc = args.yt_objc
+    if yt_objc.startswith('https://www.youtube.com/'):
+        url = yt_objc
+    else:
+        url = find_url_from_yt_title(yt_objc)
+
+    print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
+    try:
+        audio_path = download_audio_from_yt(url)
+    except KeyboardInterrupt:
+        raise Exception(f'\n[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Stop downloading')
+
+    sound_player.play_file(audio_path)
+
+    if not args.saving_audio:
+        os.remove(audio_path)
+
+def process_single_audio_file(args, sound_player):
+    if not is_audio(args.file_path):
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Only support MP3, M4A, WAVE file')
+
+    sound_player.play_file(args.file_path)
+
+def process_directory(args, sound_player):
+    selector = AudioSelector(
+        max_audio_files=args.max_audio_files,
+        allow_repeats=args.allow_repeats,
+    )
+    audio_files = selector.select(args.dir_path)
+    if not audio_files:
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (Only support MP3, M4A, WAVE file)')
+
+    sound_player.play_mutiple_files(audio_files)
+
+def process():
     args = parse_args()
 
     player = SoundPlayer(allow_sleep=args.allow_sleep)
     controller = KeyboardController(player)
 
-    yt_objc = args.yt_objc
-    if yt_objc:
-        if yt_objc.startswith('https://www.youtube.com/'):
-            url = yt_objc
-        else:
-            url = find_url_from_yt_title(yt_objc)
-
-        print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
-        try:
-            audio_path = download_audio_from_yt(url)
-        except KeyboardInterrupt:
-            sys.exit()
-
-        player.play_file(audio_path)
-
-        if not args.saving_audio:
-            os.remove(audio_path)
+    if args.yt_objc:
+        process_yt_objc(args, player)
 
     elif args.file_path:
-        if is_audio(args.file_path):
-            player.play_file(args.file_path)
-        else:
-            print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Only support MP3, M4A, WAVE file')
-            sys.exit()
+        process_single_audio_file(args, player)
 
     elif args.dir_path:
-        selector = AudioSelector(
-            max_audio_files=args.max_audio_files,
-            allow_repeats=args.allow_repeats,
-        )
-        audio_files = selector.select(args.dir_path)
-        if audio_files:
-            player.play_mutiple_files(audio_files)
-        else:
-            print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (Only support MP3, M4A, WAVE file)')
-            sys.exit()
+        process_directory(args, player)
 
     controller.keep_alive()
+
+def main():
+    try:
+        process()
+    except Exception as e:
+        print(e)
+    finally:
+        mark_current_tab(DEFAULT_TAB_NAME)
 
 if __name__ == '__main__':
     main()

@@ -17,19 +17,19 @@ elif is_Windows():
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 
 def __get_macOS_window_pid():
-    macOS_windows_info = Quartz.CGWindowListCopyWindowInfo(
+    macOS_windows = Quartz.CGWindowListCopyWindowInfo(
         Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID
     )
-    for window in macOS_windows_info:
+    for window in macOS_windows:
         if window.get('kCGWindowLayer') == 0:  
             # the active window is listed first (following by order)
             return window.get('kCGWindowOwnerPID', 'NotFoundBro')
 
 def __get_macOS_window_name():
-    macOS_windows_info = Quartz.CGWindowListCopyWindowInfo(
+    macOS_windows = Quartz.CGWindowListCopyWindowInfo(
         Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID
     )
-    for window in macOS_windows_info:
+    for window in macOS_windows:
         if window.get('kCGWindowLayer') == 0:
             # the active window is listed first (following by order)
             return window.get('kCGWindowOwnerName', 'NotFoundBro')
@@ -65,4 +65,4 @@ def __get_terminal_tab_name(terminal_name):
 def is_playing_tab(terminal_name, tab_name):
     if is_macOS():
         current_tab = __get_terminal_tab_name(terminal_name)
-        return tab_name == current_tab
+        return tab_name in current_tab
