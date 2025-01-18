@@ -61,7 +61,11 @@ def main():
             url = find_url_from_yt_title(yt_objc)
 
         print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
-        audio_path = download_audio_from_yt(url)
+        try:
+            audio_path = download_audio_from_yt(url)
+        except KeyboardInterrupt:
+            sys.exit()
+
         player.play_file(audio_path)
 
         if not args.saving_audio:
