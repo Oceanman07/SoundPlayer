@@ -4,11 +4,11 @@ import argparse
 
 from colorama import Style
 
-from sound_player import SoundPlayer
-from keyboard import KeyboardController
-from pid import mark_current_tab
-from utils import DEFAULT_TAB_NAME, AudioSelector, is_audio
-from youtube import find_url_from_yt_title, download_audio_from_yt
+from src.sound_player import SoundPlayer
+from src.keyboard import KeyboardController
+from src.pid import mark_current_tab
+from src.utils import DEFAULT_TAB_NAME, AudioSelector, is_audio
+from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
 def parse_args():
     parser = argparse.ArgumentParser(

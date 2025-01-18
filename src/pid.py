@@ -1,7 +1,7 @@
 # import psutil
 import subprocess
 
-from utils import is_macOS, is_Windows
+from .utils import is_macOS, is_Windows
 
 
 if is_macOS():

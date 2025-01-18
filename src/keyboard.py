@@ -2,8 +2,8 @@ import random
 
 from pynput.keyboard import Listener
 
-from utils import UP_FRONT_LINE, clear_screen
-from pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window, \
+from .utils import UP_FRONT_LINE, clear_screen
+from .pid import get_active_window_pid, mark_current_tab, is_playing_tab, is_playing_window, \
       get_active_window_name
 
 

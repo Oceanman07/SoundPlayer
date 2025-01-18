@@ -5,7 +5,7 @@ import threading
 import pygame
 from colorama import Fore, Style
 
-from utils import FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds, sleep, get_audio_length
+from .utils import FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds, sleep, get_audio_length
 
 class SoundManager:
     def __init__(self):
