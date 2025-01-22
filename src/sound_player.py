@@ -5,7 +5,8 @@ import threading
 import pygame
 from colorama import Fore, Style
 
-from .utils import FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds, sleep, get_audio_length
+from .utils import RANGE_SPACE_TO_AUDIO_NAME, FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds,\
+    sleep, get_audio_length
 
 class SoundManager:
     def __init__(self):
@@ -53,20 +54,21 @@ class SoundPlayer(SoundManager):
         self.__the_rest_of_current_audio_length = self.__the_rest_of_current_audio_length - 1
         self.__current_playing_time = self.__current_playing_time + 1
 
-    def __print_timing_info(self, action):
-        if action == 'playing':
+    def __print_timing_info(self, is_pausing=False):
+        if not is_pausing:
             logger = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.__current_playing_time))}/{convert_seconds(self.__current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.__current_audio_name}{Style.RESET_ALL}'
-        elif action == 'pausing':
-            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}       {self.__current_audio_name}'
+        else:
+            blank_space_from_pausing_to_audio_name = (RANGE_SPACE_TO_AUDIO_NAME-len('pause')) * " "
+            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}{blank_space_from_pausing_to_audio_name}{self.__current_audio_name}'
 
         print(logger, end='', flush=True)
 
     def __load_timing(self):
         if self.is_paused():
-            self.__print_timing_info('pausing')
+            self.__print_timing_info(is_pausing=True)
         else:
             self.__update_play_time()
-            self.__print_timing_info('playing')
+            self.__print_timing_info()
 
         self.__load_timing_timer = threading.Timer(interval=1, function=self.__load_timing)
         self.__load_timing_timer.start()
@@ -152,12 +154,12 @@ class SoundPlayer(SoundManager):
     def pause_and_resume(self):
         if not self.is_paused():
             self.pause()
-            self.__print_timing_info('pausing')
+            self.__print_timing_info(is_pausing=True)
             self.__cancel_timer(self.__play_next_audio_timer)
             self.__cancel_timer(self.__quit_timer)
         else:
             self.unpause()
-            self.__print_timing_info('playing')
+            self.__print_timing_info()
             if self.__is_final_song:
                 self.__trigger_quit_timer(self.__the_rest_of_current_audio_length)
             else:
@@ -176,6 +178,12 @@ class SoundPlayer(SoundManager):
 
     def get_num_audio_files(self):
         return len(self.__audio_files)
+
+    def get_current_audio_position(self):
+        return self.__current_audio_position
+
+    def get_current_audio_name(self):
+        return self.__current_audio_name
 
     def quit(self, signal_from_keyboard=False):
         if not signal_from_keyboard:

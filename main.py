@@ -1,5 +1,5 @@
 import os
-os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'hide' # hide support prompt from pygame
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "Have a good day brather" # hide support prompt from pygame
 import argparse
 
 from colorama import Style
@@ -7,6 +7,7 @@ from colorama import Style
 from src.sound_player import SoundPlayer
 from src.keyboard import KeyboardController
 from src.pid import mark_current_tab
+from src.system import get_current_terminal_setting, modify_terminal_settings, set_terminal_in_raw_mode
 from src.utils import DEFAULT_TAB_NAME, AudioSelector, is_audio
 from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
@@ -17,6 +18,7 @@ def parse_args():
     [key.space]: pause and resume\n\
     [key.right]: play the next audio\n\
     [key.left]: play the previous audio\n\
+    [p]: show current audio position\n\
     [s]: shuffel audio positions\n\
     [r]: remove current audio\n\
     [c]: clear screen\n\
@@ -82,9 +84,7 @@ def process_directory(args, sound_player):
 
     sound_player.play_mutiple_files(audio_files)
 
-def process():
-    args = parse_args()
-
+def process(args):
     player = SoundPlayer(allow_sleep=args.allow_sleep)
     controller = KeyboardController(player)
 
@@ -100,12 +100,16 @@ def process():
     controller.keep_alive()
 
 def main():
+    old_settings = get_current_terminal_setting()
     try:
-        process()
+        args = parse_args()
+        set_terminal_in_raw_mode()
+        process(args)
     except Exception as e:
         print(e)
     finally:
         mark_current_tab(DEFAULT_TAB_NAME)
+        modify_terminal_settings(old_settings)
 
 if __name__ == '__main__':
     main()

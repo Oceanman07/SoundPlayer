@@ -1,31 +1,28 @@
 import os
 import random
-import platform
 import subprocess
 
 from tinytag import TinyTag
 
+from .system import is_macOS, is_Windows
+
 DEFAULT_TAB_NAME = '-zsh'
+RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so '00:01/03:03 Audio_name.mp3' is fine
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
 
-MACOS = 'Darwin'
-WINDOWS = 'Windows'
-CURRENT_SYSTEM = platform.system()
-
-def is_macOS():
-    return CURRENT_SYSTEM == MACOS
-
-def is_Windows():
-    return CURRENT_SYSTEM == WINDOWS
 
 def __get_terminal_columns():
-    columns = subprocess.check_output('tput cols', shell=True).decode().strip()
+    if is_macOS():
+        columns = subprocess.check_output('tput cols', shell=True).decode().strip()
     return int(columns)
 
 TERMINAL_COLUMNS = __get_terminal_columns()
-CHRS_COLOR_NUM = 22 # For example: \r\033[K in printing makes the timing info have more chrs and dont fit the terminal culumns
+# For example: \r\033[K in printing makes the timing info have more chrs 
+# and dont fit the terminal culumns
+CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (Style.RESET_ALL)
+# to make sure audio name just reach the verge of terminal (dont break line)
 FIT_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
 
 class AudioSelector:
@@ -81,7 +78,8 @@ def get_audio_length(audio):
     return round(audio_length) 
 
 def sleep():
-    subprocess.call(['pmset', 'sleepnow'])
+    if is_macOS():
+        subprocess.call(['pmset', 'sleepnow'])
 
 def clear_screen():
     if is_macOS():
