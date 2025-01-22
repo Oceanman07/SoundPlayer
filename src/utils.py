@@ -5,25 +5,26 @@ import subprocess
 from tinytag import TinyTag
 
 from .system import is_macOS, is_Windows
+from .elements import AudioType
 
 DEFAULT_TAB_NAME = '-zsh'
-RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so '00:01/03:03 Audio_name.mp3' is fine
+RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so "'00:01/03:03 'AudioName.mp3" is fine
 
 LINE_FLUST = '\r\033[K'
 UP_FRONT_LINE = '\033[F'
 
 
-def __get_terminal_columns():
+def _get_terminal_columns():
     if is_macOS():
         columns = subprocess.check_output('tput cols', shell=True).decode().strip()
     return int(columns)
 
-TERMINAL_COLUMNS = __get_terminal_columns()
+_TERMINAL_COLUMNS = _get_terminal_columns()
 # For example: \r\033[K in printing makes the timing info have more chrs 
 # and dont fit the terminal culumns
-CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (Style.RESET_ALL)
+_CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (Style.RESET_ALL)
 # to make sure audio name just reach the verge of terminal (dont break line)
-FIT_TERMINAL_COLUMNS = TERMINAL_COLUMNS - CHRS_COLOR_NUM
+FIT_TERMINAL_COLUMNS = _TERMINAL_COLUMNS - _CHRS_COLOR_NUM
 
 class AudioSelector:
     def __init__(self, max_audio_files, allow_repeats):
@@ -50,25 +51,20 @@ class AudioSelector:
         audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
     
-class AudioType:
-    MP3 = '.mp3'
-    WAVE = '.wav'
-    M4A = '.m4a'
-
-def __get_file_ext(file_path):
+def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
  
 def is_audio(path):
-    file_ext = __get_file_ext(path)
+    file_ext = _get_file_extension(path)
     if file_ext in (AudioType.MP3, AudioType.WAVE, AudioType.M4A):
         return True
 
-def __get_audio_length(audio_path):
+def _get_audio_length(audio_path):
     audio_info = TinyTag.get(audio_path)
     return audio_info.duration
 
 def get_audio_length(audio):
-    audio_length = __get_audio_length(audio)
+    audio_length = _get_audio_length(audio)
 
     string_length = str(audio_length).split('.')
     first_demical = int(string_length[1][0])
@@ -87,15 +83,15 @@ def clear_screen():
     elif is_Windows():
         os.system('cls')
 
-def __format_seconds(seconds):
+def _format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'
 
-def __format_minutes(seconds):
+def _format_minutes(seconds):
     minute = seconds // 60
     second = seconds % 60
     return f'{str(minute).zfill(2)}:{str(second).zfill(2)}'
 
-def __format_hours(seconds):
+def _format_hours(seconds):
     hour = seconds // 3600
     leftover_seconds = seconds % 3600
     minute = leftover_seconds // 60
@@ -104,8 +100,8 @@ def __format_hours(seconds):
     
 def convert_seconds(seconds):
     if seconds < 60:
-        return __format_seconds(seconds)
+        return _format_seconds(seconds)
     elif seconds < 3600:
-        return __format_minutes(seconds)
+        return _format_minutes(seconds)
     else:
-        return __format_hours(seconds)
+        return _format_hours(seconds)

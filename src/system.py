@@ -3,15 +3,15 @@ import tty
 import termios
 import platform
 
-MACOS = 'Darwin'
-WINDOWS = 'Windows'
-CURRENT_SYSTEM = platform.system()
+_MACOS = 'Darwin'
+_WINDOWS = 'Windows'
+_CURRENT_SYSTEM = platform.system()
 
 def is_macOS():
-    return CURRENT_SYSTEM == MACOS
+    return _CURRENT_SYSTEM == _MACOS
 
 def is_Windows():
-    return CURRENT_SYSTEM == WINDOWS
+    return _CURRENT_SYSTEM == _WINDOWS
 
 def get_current_terminal_setting():
     return termios.tcgetattr(sys.stdin)
