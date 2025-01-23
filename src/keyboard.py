@@ -56,8 +56,8 @@ class KeyboardController:
             self.__key_enter()
 
     def __key_p(self):
-        if self.__sound_player.get_num_audio_files():
-            num_audio_files = self.__sound_player.get_num_audio_files()
+        num_audio_files = self.__sound_player.get_num_audio_files()
+        if num_audio_files:
             audio_name = self.__sound_player.get_current_audio_name()
             audio_position = self.__sound_player.get_current_audio_position()
             position_info = f'[{audio_position+1}/{num_audio_files}]'
