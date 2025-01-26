@@ -27,12 +27,12 @@ _CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (S
 FIT_TERMINAL_COLUMNS = _TERMINAL_COLUMNS - _CHRS_COLOR_NUM
 
 class AudioSelector:
-    def __init__(self, max_audio_files, allow_repeats):
+    def __init__(self, max_audio_files, allow_duplicate):
         self.__max_audio_files = max_audio_files
-        self.__allow_repeats = allow_repeats
+        self.__allow_duplicate = allow_duplicate
 
     def __select_random_audio_files(self, current_audio_files):
-        if self.__allow_repeats:
+        if self.__allow_duplicate:
             audio_files = random.choices(current_audio_files, k=self.__max_audio_files)
             return audio_files
         else:

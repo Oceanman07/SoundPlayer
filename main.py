@@ -29,8 +29,9 @@ def parse_args():
     parser.add_argument('-f', '--file', dest='file_path', help="Path to a single audio file")
     parser.add_argument('-y', '--yt_objc', dest='yt_objc', help='Title or URL of YouTube audio')
     parser.add_argument('-s', '--save-audio', dest='saving_audio', action='store_true', help='Saving the YouTube audio (default delete)')
-    parser.add_argument('-m', '--max-files', dest='max_audio_files', type=int, default=10, help="Maximum number of audio files to play")
-    parser.add_argument('-r', '--repeat', dest='allow_repeats', action='store_true', help="Allow repeats of audio files")
+    parser.add_argument('-m', '--max-files', dest='max_audio_files', type=int, default=10, help="Maximum number of audio files to play (default: 10)")
+    parser.add_argument('-r', '--repeat-times', dest='repeat_times', type=int, default=0, help="Repeat times of playing (default: 0)")
+    parser.add_argument('-dp', '--duplicate', dest='allow_duplicate', action='store_true', help="Allow duplicating audio file")
     parser.add_argument('-l', '--sleep', dest='allow_sleep', action='store_true', help="Allow the machine to sleep after playing the final file")
     
     args = parser.parse_args()
@@ -46,25 +47,25 @@ def check_args(args, parser):
         parser.error("Only one of -d/--dir or -f/--file or -y/--yt_objc can be provided")
     if not args.yt_objc and args.saving_audio:
         parser.error("-s/--save-audio only goes with -y/--yt_objc")
-    if args.yt_objc and args.allow_repeats:
-        parser.error("-r/--repeat cannot go with -y/--yt_objc")
+    if args.yt_objc and args.allow_duplicate:
+        parser.error("-d/--duplicate cannot go with -y/--yt_objc")
 
 def process_yt_objc(args, sound_player):
     yt_objc = args.yt_objc
-    if yt_objc.startswith('https://www.youtube.com/'):
-        url = yt_objc
-    else:
-        url = find_url_from_yt_title(yt_objc)
-
-    print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
     try:
+        if yt_objc.startswith('https://www.youtube.com/'):
+            url = yt_objc
+        else:
+            url = find_url_from_yt_title(yt_objc)
+
+        print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
         audio_path = download_audio_from_yt(url)
     except KeyboardInterrupt:
         raise Exception(f'\n[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Stop downloading')
 
     sound_player.play_file(audio_path)
 
-    if not args.saving_audio:
+    if not args.saving_audio and args.repeat_times == 0:
         os.remove(audio_path)
 
 def process_single_audio_file(args, sound_player):
@@ -76,7 +77,7 @@ def process_single_audio_file(args, sound_player):
 def process_directory(args, sound_player):
     selector = AudioSelector(
         max_audio_files=args.max_audio_files,
-        allow_repeats=args.allow_repeats,
+        allow_duplicate=args.allow_duplicate,
     )
     audio_files = selector.select(args.dir_path)
     if not audio_files:
@@ -85,7 +86,7 @@ def process_directory(args, sound_player):
     sound_player.play_mutiple_files(audio_files)
 
 def process(args):
-    player = SoundPlayer(allow_sleep=args.allow_sleep)
+    player = SoundPlayer(repeat_times=args.repeat_times, allow_sleep=args.allow_sleep)
     controller = KeyboardController(player)
 
     if args.yt_objc:
