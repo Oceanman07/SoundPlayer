@@ -103,7 +103,8 @@ class SoundPlayer(SoundManager):
 
         if self.__audio_files:
             self.__current_audio_position = 0
-            self.play_file(self.__audio_files[self.__current_audio_position], True)
+            auto_play_next_audio = False if self.get_num_audio_files() == 1 else True
+            self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio)
         else:
             self.play_file(self.__current_audio_path)
 
@@ -127,11 +128,8 @@ class SoundPlayer(SoundManager):
 
     def play_mutiple_files(self, audio_files):
         self.__audio_files = audio_files
-        if self.get_num_audio_files() == 1:
-            auto_play_next_audio = False
-        else:
-            auto_play_next_audio = True
-        self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio=auto_play_next_audio)
+        auto_play_next_audio = False if self.get_num_audio_files() == 1 else True
+        self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio)
 
     def __cancel_timer(self, timer):
         if timer is not None:
