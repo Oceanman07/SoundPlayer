@@ -98,13 +98,13 @@ def process(args):
     elif args.dir_path:
         process_directory(args, player)
 
+    set_terminal_in_raw_mode() # avoid key code from special chr(Space, Up, Down, ...) appearing on the console
     controller.keep_alive()
 
 def main():
     old_settings = get_current_terminal_setting()
     try:
         args = parse_args()
-        set_terminal_in_raw_mode()
         process(args)
     except Exception as e:
         print(e)
