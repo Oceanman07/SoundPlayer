@@ -3,6 +3,7 @@ import random
 import subprocess
 
 from tinytag import TinyTag
+from colorama import Style
 
 from .system import is_macOS, is_Windows
 from .elements import AudioType
@@ -42,6 +43,9 @@ class AudioSelector:
             return non_repeated_audio_files[:self.__max_audio_files]
 
     def select(self, dir_path):
+        if not _is_directory(dir_path):
+            raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: {dir_path} is not directory')
+
         current_audio_files = []
         for path in os.listdir(dir_path):
             if is_audio(path):
@@ -51,6 +55,9 @@ class AudioSelector:
         audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
     
+def _is_directory(path):
+    return not os.path.isfile(path)
+
 def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
  

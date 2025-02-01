@@ -68,7 +68,7 @@ class KeyboardController:
                 flush=True
             )
 
-    def __delete_key_on_terminal(self):
+    def __delete_key_chr_on_terminal(self):
         self.__keyboard.press(Key.backspace)
         self.__keyboard.release(Key.backspace)
 
@@ -77,20 +77,29 @@ class KeyboardController:
             self.__listener.stop()
             self.__listener = None
 
+    def __is_chr(self, key):
+        try:
+            key.char
+            return True
+        except AttributeError:
+            return False
+
     def __handle_key_event(self, key):
         # checking pid to avoid the same window's name
-        if is_playing_window(self.__current_window_pid):
-            if is_playing_tab(self.__current_window_name, self.__current_playing_tab):
-                if self.__sound_player.is_playing():
-                    string_key = str(key)
-                    if string_key.startswith("'") and string_key.endswith("'"):
-                        self.__delete_key_on_terminal()
+        if not is_playing_window(self.__current_window_pid):
+            return
+        if not is_playing_tab(self.__current_window_name, self.__current_playing_tab):
+            return 
+        if not self.__sound_player.is_playing():
+            self.__key_enter()
+            return
 
-                    key_handler = self.__key_methods.get(string_key, None)
-                    if key_handler:
-                        key_handler()
-                else:
-                    self.__key_enter()
+        if self.__is_chr(key):
+            self.__delete_key_chr_on_terminal()
+
+        key_handler = self.__key_methods.get(str(key), None)
+        if key_handler:
+            key_handler()
 
     def keep_alive(self):
         with Listener(on_press=self.__handle_key_event) as self.__listener:

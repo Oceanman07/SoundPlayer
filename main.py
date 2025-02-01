@@ -1,6 +1,7 @@
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "Have a good day brather" # hide support prompt from pygame
 import argparse
+import requests
 
 from colorama import Style
 
@@ -57,11 +58,12 @@ def process_yt_objc(args, sound_player):
             url = yt_objc
         else:
             url = find_url_from_yt_title(yt_objc)
-
         print(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: downloading.. {url}', end='', flush=True)
         audio_path = download_audio_from_yt(url)
     except KeyboardInterrupt:
         raise Exception(f'\n[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Stop downloading')
+    except requests.exceptions.ConnectionError:
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: No Internet Connection')
 
     sound_player.play_file(audio_path)
 
@@ -70,7 +72,7 @@ def process_yt_objc(args, sound_player):
 
 def process_single_audio_file(args, sound_player):
     if not is_audio(args.file_path):
-        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Only support MP3, M4A, WAVE file')
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Only MP3, M4A, WAVE supported')
 
     sound_player.play_file(args.file_path)
 
@@ -81,7 +83,7 @@ def process_directory(args, sound_player):
     )
     audio_files = selector.select(args.dir_path)
     if not audio_files:
-        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (Only support MP3, M4A, WAVE file)')
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Audio not found (only MP3, M4A, WAVE supported)')
 
     sound_player.play_mutiple_files(audio_files)
 
