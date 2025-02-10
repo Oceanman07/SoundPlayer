@@ -1,4 +1,5 @@
 import os
+from os.path import isfile
 import random
 import subprocess
 
@@ -43,8 +44,10 @@ class AudioSelector:
             return non_repeated_audio_files[:self.__max_audio_files]
 
     def select(self, dir_path):
-        if not _is_directory(dir_path):
+        if os.path.isfile(dir_path):
             raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: {dir_path} is not directory')
+        if not os.path.exists(dir_path):
+            raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: {dir_path} does not exist')
 
         current_audio_files = []
         for path in os.listdir(dir_path):
@@ -55,9 +58,6 @@ class AudioSelector:
         audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
     
-def _is_directory(path):
-    return not os.path.isfile(path)
-
 def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
  
