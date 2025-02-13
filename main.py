@@ -1,15 +1,5 @@
 import os
-import sys
-
-def config():
-    """Hide pygame support promt and prevent slow first run"""
-    os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "HaveAGoodDayBrather" # hide support prompt from pygame
-    cache_path = os.path.expanduser('~/.python_cache/')
-    os.makedirs(cache_path, exist_ok=True)
-    sys.pycache_prefix = cache_path
-
-config()
-
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "HaveAGoodDayBrather" # hide support prompt from pygame
 import argparse
 import requests
 
