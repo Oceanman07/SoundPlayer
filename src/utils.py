@@ -1,4 +1,5 @@
 import os
+from os.path import isfile
 import random
 import subprocess
 
@@ -8,7 +9,7 @@ from colorama import Style
 from .system import is_macOS, is_Windows
 from .elements import AudioType
 
-DEFAULT_TAB_NAME = '-zsh'
+MACOS_DEFAULT_TAB_NAME = '-zsh'
 RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so "'00:01/03:03 'AudioName.mp3" is fine
 
 LINE_FLUST = '\r\033[K'
@@ -17,8 +18,12 @@ UP_FRONT_LINE = '\033[F'
 
 def _get_terminal_columns():
     if is_macOS():
-        columns = subprocess.check_output('tput cols', shell=True).decode().strip()
-    return int(columns)
+        columns_num = subprocess.check_output('tput cols', shell=True).decode().strip()
+    elif is_Windows():
+        content = subprocess.check_output('mode con', shell=True).decode().split()
+        columns_num_position = content.index('Columns:') + 1 
+        columns_num = content[columns_num_position]
+    return int(columns_num)
 
 _TERMINAL_COLUMNS = _get_terminal_columns()
 # For example: \r\033[K in printing makes the timing info have more chrs 
@@ -82,6 +87,8 @@ def get_audio_length(audio):
 def sleep():
     if is_macOS():
         subprocess.call(['pmset', 'sleepnow'])
+    elif is_Windows():
+        subprocess.call(['shutdown.exe', '-s', '-t', '00'])
 
 def clear_screen():
     if is_macOS():

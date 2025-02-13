@@ -1,6 +1,4 @@
 import sys
-import tty
-import termios
 import platform
 
 _MACOS = 'Darwin'
@@ -13,11 +11,36 @@ def is_macOS():
 def is_Windows():
     return _CURRENT_SYSTEM == _WINDOWS
 
-def get_current_terminal_setting():
-    return termios.tcgetattr(sys.stdin)
+if is_macOS():
+    import tty
+    import termios
+
+    MACOS_TERMINAL_CURRENT_MODE = termios.tcgetattr(sys.stdin)
+
+elif is_Windows():
+    import ctypes    
+    kernel32 = ctypes.windll.kernel32
+
+    STD_INPUT_HANDLE = -10
+    hStdin = kernel32.GetStdHandle(STD_INPUT_HANDLE)
+
+    WINDOWS_TERMINAL_CURRENT_MODE = ctypes.c_uint()
+    kernel32.GetConsoleMode(hStdin, ctypes.byref(WINDOWS_TERMINAL_CURRENT_MODE))
+
 
 def set_terminal_in_raw_mode():
-    tty.setraw(sys.stdin.fileno())
+    if is_macOS():
+        tty.setraw(sys.stdin.fileno())
+    elif is_Windows():
+        ENABLE_LINE_INPUT = 0x0002       # Disable to read input immediately
+        ENABLE_ECHO_INPUT = 0x0004       # Disable to prevent characters from showing up automatically
+        ENABLE_PROCESSED_INPUT = 0x0001  # Disable to prevent processing special keys
+        raw_mode = WINDOWS_TERMINAL_CURRENT_MODE.value & ~(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT)
+        kernel32.SetConsoleMode(hStdin, raw_mode)
 
-def modify_terminal_settings(settings):
-    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
+def restore_terminal_old_mode():
+    if is_macOS():
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, MACOS_TERMINAL_CURRENT_MODE)
+    elif is_Windows():
+        kernel32.SetConsoleMode(hStdin, WINDOWS_TERMINAL_CURRENT_MODE.value)
+

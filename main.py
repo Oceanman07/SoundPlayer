@@ -8,8 +8,8 @@ from colorama import Style
 from src.sound_player import SoundPlayer
 from src.keyboard import KeyboardController
 from src.pid import mark_current_tab
-from src.system import get_current_terminal_setting, modify_terminal_settings, set_terminal_in_raw_mode
-from src.utils import DEFAULT_TAB_NAME, AudioSelector, is_audio
+from src.system import is_macOS, set_terminal_in_raw_mode, restore_terminal_old_mode
+from src.utils import MACOS_DEFAULT_TAB_NAME, AudioSelector, is_audio
 from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
 def parse_args():
@@ -104,15 +104,15 @@ def process(args):
     controller.keep_alive()
 
 def main():
-    old_settings = get_current_terminal_setting()
     try:
         args = parse_args()
         process(args)
     except Exception as e:
         print(e)
     finally:
-        mark_current_tab(DEFAULT_TAB_NAME)
-        modify_terminal_settings(old_settings)
+        if is_macOS():
+            mark_current_tab(MACOS_DEFAULT_TAB_NAME)
+        restore_terminal_old_mode()
 
 if __name__ == '__main__':
     main()

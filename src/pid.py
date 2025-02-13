@@ -2,6 +2,7 @@ import subprocess
 
 from .system import is_macOS, is_Windows
 
+
 if is_macOS():
     import Quartz
 
@@ -9,7 +10,7 @@ elif is_Windows():
     import ctypes
     from ctypes import wintypes
 
-    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32 = ctypes.windll.user32
     user32.GetForegroundWindow.restype = wintypes.HWND
     user32.GetWindowThreadProcessId.restype = wintypes.DWORD
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
@@ -44,10 +45,6 @@ def get_active_window_pid():
         return _get_macOS_window_pid()
     elif is_Windows():
         return _get_Windows_window_pid()
-
-def get_active_window_name():
-    if is_macOS():
-        return _get_macOS_window_name()
         
 def is_playing_window(current_window_pid):
     current_process = get_active_window_pid()
@@ -56,12 +53,20 @@ def is_playing_window(current_window_pid):
 def mark_current_tab(tab_name):
     if is_macOS():
         subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
+    elif is_Windows():
+        ctypes.windll.kernel32.SetConsoleTitleW(tab_name)
 
-def _get_terminal_tab_name(terminal_name):
+def _get_terminal_tab_name():
     if is_macOS():
-        return subprocess.check_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""", shell=True).decode().strip()
+        terminal_name = _get_macOS_window_name()
+        tab_name = subprocess.check_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""", shell=True).decode()
+    elif is_Windows():
+        buffer = ctypes.create_unicode_buffer(1024)
+        ctypes.windll.kernel32.GetConsoleTitleW(buffer, len(buffer))
+        tab_name = buffer.value
+        del buffer
+    return tab_name.strip()
 
-def is_playing_tab(terminal_name, tab_name):
-    if is_macOS():
-        current_tab = _get_terminal_tab_name(terminal_name)
-        return tab_name in current_tab
+def is_playing_tab(tab_name):
+    current_tab = _get_terminal_tab_name()
+    return tab_name in current_tab
