@@ -1,11 +1,9 @@
-import random
-
 from pynput.keyboard import Listener, Key, Controller
 from colorama import Fore, Style
 
 from .elements import KeyPress
 from .utils import RANGE_SPACE_TO_AUDIO_NAME, UP_FRONT_LINE, LINE_FLUST, clear_screen
-from .pid import get_active_window_pid, mark_current_tab, is_playing_window, is_playing_tab
+from .pid import get_current_window_pid, get_current_tab_pid, mark_current_tab, is_playing_window, is_playing_tab 
 
 class KeyboardController:
     def __init__(self, sound_player):
@@ -22,9 +20,9 @@ class KeyboardController:
             KeyPress.R    : self.__key_r,
             KeyPress.P    : self.__key_p,
         }
-        self.__current_window_pid = get_active_window_pid()
-        self.__current_playing_tab = 'SoundPlayer (' + str(random.randint(1000, 9999)) + ')'
-        mark_current_tab(self.__current_playing_tab)
+        self.__current_window_pid = get_current_window_pid()
+        self.__current_tab_name = 'SoundPlayer - ' + get_current_tab_pid()
+        mark_current_tab(self.__current_tab_name)
 
     def __key_enter(self):
         if self.__sound_player.is_playing():
@@ -85,7 +83,7 @@ class KeyboardController:
     def __handle_key_event(self, key):
         if not is_playing_window(self.__current_window_pid):
             return
-        if not is_playing_tab(self.__current_playing_tab):
+        if not is_playing_tab(self.__current_tab_name):
             return 
         if not self.__sound_player.is_playing():
             self.__key_enter()

@@ -1,4 +1,7 @@
+import os
 import subprocess
+
+import psutil
 
 from .system import is_macOS, is_Windows
 
@@ -40,33 +43,51 @@ def _get_Windows_window_pid():
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))  # Get the PID of the window
     return pid.value if pid.value else 'NotFoundBro'
 
-def get_active_window_pid():
+def get_current_window_pid():
     if is_macOS():
         return _get_macOS_window_pid()
     elif is_Windows():
         return _get_Windows_window_pid()
         
-def is_playing_window(current_window_pid):
-    current_process = get_active_window_pid()
-    return current_process == current_window_pid
+def is_playing_window(pid):
+    current_pid = get_current_window_pid()
+    return current_pid == pid
+
+def _mark_macOS_tab(tab_name):
+    subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
+
+def _mark_Windows_tab(tab_name):
+    ctypes.windll.kernel32.SetConsoleTitleW(tab_name)
 
 def mark_current_tab(tab_name):
     if is_macOS():
-        subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
+        _mark_macOS_tab(tab_name)
     elif is_Windows():
-        ctypes.windll.kernel32.SetConsoleTitleW(tab_name)
+        _mark_Windows_tab(tab_name)
+
+def _get_macOS_terminal_tab_name():
+    terminal_name = _get_macOS_window_name()
+    tab_name = subprocess.check_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""", shell=True).decode()
+    return tab_name.strip()
+
+def _get_Windows_terminal_tab_name():
+    hwnd = user32.GetForegroundWindow()
+    length = user32.GetWindowTextLengthW(hwnd) + 1
+    buffer = ctypes.create_unicode_buffer(length)
+    user32.GetWindowTextW(hwnd, buffer, length)
+    return buffer.value
 
 def _get_terminal_tab_name():
     if is_macOS():
-        terminal_name = _get_macOS_window_name()
-        tab_name = subprocess.check_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""", shell=True).decode()
+        return _get_macOS_terminal_tab_name()
     elif is_Windows():
-        buffer = ctypes.create_unicode_buffer(1024)
-        ctypes.windll.kernel32.GetConsoleTitleW(buffer, len(buffer))
-        tab_name = buffer.value
-        del buffer
-    return tab_name.strip()
+        return _get_Windows_terminal_tab_name()
 
 def is_playing_tab(tab_name):
     current_tab = _get_terminal_tab_name()
     return tab_name in current_tab
+
+def get_current_tab_pid():
+    script_pid = os.getpid()
+    tab_pid = psutil.Process(script_pid).parent().pid
+    return str(tab_pid)
