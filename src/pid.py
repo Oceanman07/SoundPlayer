@@ -5,7 +5,6 @@ import psutil
 
 from .system import is_macOS, is_Windows
 
-
 if is_macOS():
     import Quartz
 

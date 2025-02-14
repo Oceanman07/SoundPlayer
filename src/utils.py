@@ -1,5 +1,4 @@
 import os
-from os.path import isfile
 import random
 import subprocess
 
@@ -8,32 +7,6 @@ from colorama import Style
 
 from .system import is_macOS, is_Windows
 from .elements import AudioType
-
-MACOS_DEFAULT_TAB_NAME = '-zsh'
-RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so "'00:01/03:03 'AudioName.mp3" is fine
-
-LINE_FLUST = '\r\033[K'
-UP_FRONT_LINE = '\033[F'
-
-
-def _get_terminal_columns():
-    if is_macOS():
-        columns_num = subprocess.check_output('tput cols', shell=True).decode().strip()
-    elif is_Windows():
-        content = subprocess.check_output('mode con', shell=True).decode().split()
-        columns_num_position = content.index('Columns:') + 1 
-        columns_num = content[columns_num_position]
-    return int(columns_num)
-
-_TERMINAL_COLUMNS = _get_terminal_columns()
-# For example: \r\033[K in printing makes the timing info have more chrs 
-# and dont fit the terminal culumns
-_CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (Style.RESET_ALL)
-# to make sure audio name just reach the verge of terminal (dont break line)
-FIT_TERMINAL_COLUMNS = _TERMINAL_COLUMNS - _CHRS_COLOR_NUM
-
-def is_supported():
-    return is_macOS() or is_Windows()
 
 class AudioSelector:
     def __init__(self, max_audio_files, allow_duplicate):
@@ -47,7 +20,6 @@ class AudioSelector:
         else:
             random.shuffle(current_audio_files)
             non_repeated_audio_files = list(set(current_audio_files))
-                    
             return non_repeated_audio_files[:self.__max_audio_files]
 
     def select(self, dir_path):
@@ -56,15 +28,34 @@ class AudioSelector:
         if not os.path.exists(dir_path):
             raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: {dir_path} does not exist')
 
-        current_audio_files = []
-        for path in os.listdir(dir_path):
-            if is_audio(path):
-                audio_path = os.path.join(dir_path, path)
-                current_audio_files.append(audio_path)
-
+        current_audio_files = [os.path.join(dir_path, path) for path in os.listdir(dir_path) if is_audio(path)]
         audio_files = self.__select_random_audio_files(current_audio_files)
         return audio_files
-    
+
+def _get_macOS_terminal_columns():
+    columns_num = subprocess.check_output('tput cols', shell=True).decode().strip()
+    return int(columns_num)
+
+def _get_Windows_terminal_columns():
+    content = subprocess.check_output('mode con', shell=True).decode().split()
+    columns_num_position = content.index('Columns:') + 1 
+    columns_num = content[columns_num_position]
+    return int(columns_num)
+
+def _get_terminal_columns():
+    if is_macOS():
+        return _get_macOS_terminal_columns()
+    elif is_Windows():
+        return _get_Windows_terminal_columns()
+
+def get_fit_terminal_columns():
+    terminal_columns = _get_terminal_columns()
+    # For example: \r\033[K in printing makes the timing info have more chrs 
+    # and dont fit the terminal culumns
+    _CHRS_COLOR_NUM = 22 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 8 (Style.RESET_ALL)x2
+    # to make sure audio name just reach the verge of terminal (dont break line)
+    return terminal_columns - _CHRS_COLOR_NUM
+
 def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
  

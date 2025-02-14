@@ -6,9 +6,8 @@ import pygame
 from colorama import Fore, Style
 
 from .system import is_macOS
-
-from .utils import RANGE_SPACE_TO_AUDIO_NAME, FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds,\
-    sleep, get_audio_length
+from .elements import RANGE_SPACE_TO_AUDIO_NAME, LINE_FLUST
+from .utils import get_fit_terminal_columns, convert_seconds, sleep, get_audio_length
 
 
 FORE_BLACK = Fore.BLACK if is_macOS() else Fore.LIGHTBLACK_EX
@@ -58,6 +57,7 @@ class SoundPlayer(SoundManager):
         self.__current_audio_length = 0
         self.__current_playing_time = 0
         self.__the_rest_of_current_audio_length = 0
+        self.__fit_terminal_columns = get_fit_terminal_columns()
 
     def __update_play_time(self):
         self.__the_rest_of_current_audio_length = self.__the_rest_of_current_audio_length - 1
@@ -84,8 +84,8 @@ class SoundPlayer(SoundManager):
 
     def __set_current_audio_name(self, audio_path):
         audio_name = os.path.basename(audio_path)
-        if len(audio_name) >= FIT_TERMINAL_COLUMNS:
-            self.__current_audio_name = audio_name[:FIT_TERMINAL_COLUMNS] + '...'
+        if len(audio_name) >= self.__fit_terminal_columns:
+            self.__current_audio_name = audio_name[:self.__fit_terminal_columns] + '...'
         else:
             self.__current_audio_name = audio_name
 

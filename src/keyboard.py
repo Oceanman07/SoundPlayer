@@ -1,8 +1,8 @@
 from pynput.keyboard import Listener, Key, Controller
 from colorama import Fore, Style
 
-from .elements import KeyPress
-from .utils import RANGE_SPACE_TO_AUDIO_NAME, UP_FRONT_LINE, LINE_FLUST, clear_screen
+from .utils import clear_screen
+from .elements import KeyPress, RANGE_SPACE_TO_AUDIO_NAME, UP_FRONT_LINE, LINE_FLUST
 from .pid import get_current_window_pid, get_current_tab_pid, mark_current_tab, is_playing_window, is_playing_tab 
 
 class KeyboardController:

@@ -7,9 +7,10 @@ from colorama import Style
 
 from src.sound_player import SoundPlayer
 from src.keyboard import KeyboardController
+from src.system import is_supported, is_macOS, set_terminal_in_raw_mode, restore_terminal_old_mode
 from src.pid import mark_current_tab
-from src.system import is_macOS, set_terminal_in_raw_mode, restore_terminal_old_mode
-from src.utils import MACOS_DEFAULT_TAB_NAME, AudioSelector, is_supported, is_audio
+from src.utils import AudioSelector, is_audio
+from src.elements import MACOS_DEFAULT_TAB_NAME
 from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
 def parse_args():

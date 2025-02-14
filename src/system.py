@@ -1,6 +1,7 @@
 import sys
 import platform
 
+
 _MACOS = 'Darwin'
 _WINDOWS = 'Windows'
 _CURRENT_SYSTEM = platform.system()
@@ -10,6 +11,10 @@ def is_macOS():
 
 def is_Windows():
     return _CURRENT_SYSTEM == _WINDOWS
+
+def is_supported():
+    return is_macOS() or is_Windows()
+
 
 if is_macOS():
     import tty
@@ -43,4 +48,3 @@ def restore_terminal_old_mode():
         termios.tcsetattr(sys.stdin, termios.TCSADRAIN, MACOS_TERMINAL_CURRENT_MODE)
     elif is_Windows():
         kernel32.SetConsoleMode(hStdin, WINDOWS_TERMINAL_CURRENT_MODE.value)
-

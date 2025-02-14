@@ -12,3 +12,10 @@ class KeyPress:
     C = "'c'"      
     R = "'r'"      
     P = "'p'"      
+
+
+MACOS_DEFAULT_TAB_NAME = '-zsh'
+RANGE_SPACE_TO_AUDIO_NAME = 12 # mainly playing audio so "'00:01/03:03 'AudioName.mp3" is fine
+
+LINE_FLUST = '\r\033[K'
+UP_FRONT_LINE = '\033[F'
