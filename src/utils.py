@@ -32,6 +32,9 @@ _CHRS_COLOR_NUM = 18 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 4 (S
 # to make sure audio name just reach the verge of terminal (dont break line)
 FIT_TERMINAL_COLUMNS = _TERMINAL_COLUMNS - _CHRS_COLOR_NUM
 
+def is_supported():
+    return is_macOS() or is_Windows()
+
 class AudioSelector:
     def __init__(self, max_audio_files, allow_duplicate):
         self.__max_audio_files = max_audio_files

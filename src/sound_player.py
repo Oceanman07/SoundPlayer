@@ -5,8 +5,13 @@ import threading
 import pygame
 from colorama import Fore, Style
 
+from .system import is_macOS
+
 from .utils import RANGE_SPACE_TO_AUDIO_NAME, FIT_TERMINAL_COLUMNS, LINE_FLUST, convert_seconds,\
     sleep, get_audio_length
+
+
+FORE_BLACK = Fore.BLACK if is_macOS() else Fore.LIGHTBLACK_EX
 
 class SoundManager:
     def __init__(self):
@@ -60,10 +65,10 @@ class SoundPlayer(SoundManager):
 
     def __print_timing_info(self, is_pausing=False):
         if not is_pausing:
-            logger = f'{LINE_FLUST}{Fore.BLACK}{(convert_seconds(self.__current_playing_time))}/{convert_seconds(self.__current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.__current_audio_name}{Style.RESET_ALL}'
+            logger = f'{LINE_FLUST}{FORE_BLACK}{(convert_seconds(self.__current_playing_time))}/{convert_seconds(self.__current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.__current_audio_name}{Style.RESET_ALL}'
         else:
             blank_space_from_pausing_to_audio_name = (RANGE_SPACE_TO_AUDIO_NAME-len('pause')) * " "
-            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{Fore.BLACK}{blank_space_from_pausing_to_audio_name}{self.__current_audio_name}'
+            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{FORE_BLACK}{blank_space_from_pausing_to_audio_name}{self.__current_audio_name}'
 
         print(logger, end='', flush=True)
 

@@ -9,7 +9,7 @@ from src.sound_player import SoundPlayer
 from src.keyboard import KeyboardController
 from src.pid import mark_current_tab
 from src.system import is_macOS, set_terminal_in_raw_mode, restore_terminal_old_mode
-from src.utils import MACOS_DEFAULT_TAB_NAME, AudioSelector, is_audio
+from src.utils import MACOS_DEFAULT_TAB_NAME, AudioSelector, is_supported, is_audio
 from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
 def parse_args():
@@ -88,6 +88,9 @@ def process_directory(args, sound_player):
     sound_player.play_mutiple_files(audio_files)
 
 def process(args):
+    if not is_supported():
+        raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Not support this system yet! Try using macOS or Windows')
+
     player = SoundPlayer(repeat_times=args.repeat_times, allow_sleep=args.allow_sleep)
     controller = KeyboardController(player)
 
