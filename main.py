@@ -13,6 +13,7 @@ from src.utils import AudioSelector, is_audio
 from src.elements import MACOS_DEFAULT_TAB_NAME, YOUTUBE_URL
 from src.youtube import find_url_from_yt_title, download_audio_from_yt
 
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description=
@@ -69,7 +70,7 @@ def process_yt_objc(args, sound_player):
     sound_player.play_file(audio_path)
 
     if not args.saving_audio and args.repeat_times == 0:
-        os.remove(audio_path)
+        os.remove(os.path.join(os.getcwd(), audio_path))
 
 def process_single_audio_file(args, sound_player):
     if not is_audio(args.file_path):
@@ -115,6 +116,7 @@ def main():
         print(e)
     finally:
         if is_macOS():
+            # on Windows terminal's tab name will auto restore
             mark_current_tab(MACOS_DEFAULT_TAB_NAME)
         restore_terminal_old_mode()
 

@@ -1,11 +1,12 @@
 import os
+import io
 import random 
 import threading
 
 import pygame
 from colorama import Fore, Style
 
-from .system import is_macOS
+from .system import is_macOS, is_Windows
 from .elements import RANGE_SPACE_TO_AUDIO_NAME, LINE_FLUST
 from .utils import get_fit_terminal_columns, convert_seconds, sleep, get_audio_length
 
@@ -17,7 +18,15 @@ class SoundManager:
         pygame.mixer.init()
         self.__is_paused = False
 
+    def __load_audio_into_memory(self, audio):
+        with open(audio, 'rb') as f:
+            audio_data = f.read()
+        return io.BytesIO(audio_data)
+
     def play_sound(self, audio):
+        # in Windows, the audio file will be locked when mixer loads it
+        # load the audio file into memory so when playing Youtube audio mode, it can be deleted without effecting
+        audio = audio if not is_Windows() else self.__load_audio_into_memory(audio)
         pygame.mixer.music.load(audio)
         pygame.mixer.music.play()
 
