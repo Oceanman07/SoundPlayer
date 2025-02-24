@@ -1,12 +1,12 @@
 import os
-import subprocess
 
 import psutil
 
+from .utils import execute_shell_command, execute_shell_command_with_output
 from .system import is_macOS, is_Windows
 
 if is_macOS():
-    import Quartz
+    import Quartz 
 
 elif is_Windows():
     import ctypes
@@ -53,7 +53,7 @@ def is_playing_window(pid):
     return current_pid == pid
 
 def _mark_macOS_tab(tab_name):
-    subprocess.call(f'printf "\033]0;{tab_name}\007"', shell=True)
+    execute_shell_command(f'printf "\033]0;{tab_name}\007"') 
 
 def _mark_Windows_tab(tab_name):
     ctypes.windll.kernel32.SetConsoleTitleW(tab_name)
@@ -66,7 +66,7 @@ def mark_current_tab(tab_name):
 
 def _get_macOS_terminal_tab_name():
     terminal_name = _get_macOS_window_name()
-    tab_name = subprocess.check_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""", shell=True).decode()
+    tab_name = execute_shell_command_with_output(f"""osascript -e 'tell application "{terminal_name}" to get name of front window'""")
     return tab_name.strip()
 
 def _get_Windows_terminal_tab_name():

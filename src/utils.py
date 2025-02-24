@@ -33,11 +33,11 @@ class AudioSelector:
         return audio_files
 
 def _get_macOS_terminal_columns():
-    columns_num = subprocess.check_output('tput cols', shell=True).decode().strip()
+    columns_num = execute_shell_command_with_output('tput cols').strip()
     return int(columns_num)
 
 def _get_Windows_terminal_columns():
-    content = subprocess.check_output('mode con', shell=True).decode().split()
+    content = execute_shell_command_with_output('mode con').split() 
     columns_num_position = content.index('Columns:') + 1 
     columns_num = content[columns_num_position]
     return int(columns_num)
@@ -56,13 +56,19 @@ def get_fit_terminal_columns():
     # to make sure audio name just reach the verge of terminal (dont break line)
     return terminal_columns - _CHRS_COLOR_NUM
 
+def execute_shell_command(command):
+    subprocess.call(command, shell=True)
+    return None 
+
+def execute_shell_command_with_output(command):
+    return subprocess.check_output(command, shell=True).decode()
+
 def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
  
 def is_audio(path):
     file_ext = _get_file_extension(path)
-    if file_ext in (AudioType.MP3, AudioType.WAVE, AudioType.M4A):
-        return True
+    return file_ext in (AudioType.MP3, AudioType.WAVE, AudioType.M4A)
 
 def _get_audio_length(audio_path):
     audio_info = TinyTag.get(audio_path)
@@ -80,15 +86,15 @@ def get_audio_length(audio):
 
 def sleep():
     if is_macOS():
-        subprocess.call(['pmset', 'sleepnow'])
+        execute_shell_command('pmset sleepnow')
     elif is_Windows():
-        subprocess.call(['shutdown.exe', '-s', '-t', '00'])
+        execute_shell_command('shutdown.exe -s -t 00')
 
 def clear_screen():
     if is_macOS():
-        os.system('clear')
+        execute_shell_command('clear')
     elif is_Windows():
-        os.system('cls')
+        execute_shell_command('cls')
 
 def _format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'
