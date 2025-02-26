@@ -28,9 +28,10 @@ class AudioSelector:
         if not os.path.exists(dir_path):
             raise Exception(f'[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: {dir_path} does not exist')
 
-        current_audio_files = [os.path.join(dir_path, path) for path in os.listdir(dir_path) if is_audio(path)]
-        audio_files = self.__select_random_audio_files(current_audio_files)
-        return audio_files
+        audio_files = filter(is_audio, os.listdir(dir_path))
+        audio_file_paths = list(map(lambda audio_file: os.path.join(dir_path, audio_file), audio_files))
+        return self.__select_random_audio_files(audio_file_paths)
+
 
 def _get_macOS_terminal_columns():
     columns_num = execute_shell_command_with_output('tput cols').strip()
