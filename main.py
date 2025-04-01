@@ -36,7 +36,7 @@ def parse_args():
     parser.add_argument('-r', '--repeat-times', dest='repeat_times', type=int, default=0, help="Repeat times of playing (it will auto save the audio file if playing with Youtube ojbect")
     parser.add_argument('-dp', '--duplicate', dest='allow_duplicate', action='store_true', help="Allow duplicating audio file")
     parser.add_argument('-l', '--sleep', dest='allow_sleep', action='store_true', help="Allow the machine to sleep after playing the final file")
-    
+
     args = parser.parse_args()
     check_args(args, parser)
     return args

@@ -1,12 +1,13 @@
 from pynput.keyboard import Listener, Key, Controller
 from colorama import Fore, Style
 
-from .utils import clear_screen
+from .sound_player import SoundPlayer
+from .utils import SystemUtils
 from .elements import KeyPress, RANGE_SPACE_TO_AUDIO_NAME, UP_FRONT_LINE, LINE_FLUST
-from .pid import get_current_window_pid, get_current_tab_pid, mark_current_tab, is_playing_window, is_playing_tab 
+from .pid import get_current_window_pid, get_current_tab_pid, mark_current_tab, is_playing_window, is_playing_tab
 
 class KeyboardController:
-    def __init__(self, sound_player):
+    def __init__(self, sound_player: SoundPlayer):
         self.__sound_player = sound_player
         self.__keyboard = Controller()
         self.__listener = None
@@ -28,6 +29,7 @@ class KeyboardController:
         if self.__sound_player.is_playing():
             self.__sound_player.quit(True)
         self.__stop_listener()
+        print(LINE_FLUST, end='')
         print(UP_FRONT_LINE, end='')
 
     def __key_right(self):
@@ -43,24 +45,24 @@ class KeyboardController:
         self.__sound_player.shuffel_audio_files()
 
     def __key_c(self):
-        clear_screen()
+        SystemUtils.sleep()
 
     def __key_r(self):
-        if self.__sound_player.get_num_audio_files() > 1:
+        if self.__sound_player.audio_files_num > 1:
             self.__sound_player.remove_current_audio()
         else:
             self.__key_enter()
 
     def __key_p(self):
-        num_audio_files = self.__sound_player.get_num_audio_files()
+        num_audio_files = self.__sound_player.audio_files_num
         if num_audio_files:
-            audio_name = self.__sound_player.get_current_audio_name()
-            audio_position = self.__sound_player.get_current_audio_position()
+            audio_name = self.__sound_player.current_audio_name
+            audio_position = self.__sound_player.current_audio_position
             position_info = f'[{audio_position+1}/{num_audio_files}]'
             blank_space_from_info_to_audio_name = (RANGE_SPACE_TO_AUDIO_NAME-len(position_info)) * " "
             print(
-                f'{LINE_FLUST}{Fore.RESET}{Style.BRIGHT}{position_info}{blank_space_from_info_to_audio_name}{audio_name}{Style.RESET_ALL}', 
-                end='', 
+                f'{LINE_FLUST}{Fore.RESET}{Style.BRIGHT}{position_info}{blank_space_from_info_to_audio_name}{audio_name}{Style.RESET_ALL}',
+                end='',
                 flush=True
             )
 
@@ -73,7 +75,8 @@ class KeyboardController:
             self.__listener.stop()
             self.__listener = None
 
-    def __is_chr(self, key):
+    @staticmethod
+    def _is_char(key):
         try:
             key.char
             return True
@@ -89,7 +92,7 @@ class KeyboardController:
             self.__key_enter()
             return
 
-        if self.__is_chr(key):
+        if self._is_char(key):
             self.__delete_key_chr_on_terminal()
 
         key_handler = self.__key_methods.get(str(key), None)
@@ -99,3 +102,4 @@ class KeyboardController:
     def keep_alive(self):
         with Listener(on_press=self.__handle_key_event) as self.__listener:
             self.__listener.join()
+

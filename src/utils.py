@@ -32,13 +32,36 @@ class AudioSelector:
         audio_file_paths = list(map(lambda audio_file: os.path.join(dir_path, audio_file), audio_files))
         return self.__select_random_audio_files(audio_file_paths)
 
+class SystemUtils:
+    @staticmethod
+    def execute_shell_command(command):
+        subprocess.call(command, shell=True)
+        return None
+
+    @staticmethod
+    def execute_shell_command_with_output(command):
+        return subprocess.check_output(command, shell=True).decode()
+
+    @staticmethod
+    def sleep():
+        if is_macOS():
+            SystemUtils.execute_shell_command('pmset sleepnow')
+        elif is_Windows():
+            SystemUtils.execute_shell_command('shutdown.exe -s -t 00')
+
+    @staticmethod
+    def clear_screen():
+        if is_macOS():
+            SystemUtils.execute_shell_command('clear')
+        elif is_Windows():
+            SystemUtils.execute_shell_command('cls')
 
 def _get_macOS_terminal_columns():
-    columns_num = execute_shell_command_with_output('tput cols').strip()
+    columns_num = SystemUtils.execute_shell_command_with_output('tput cols').strip()
     return int(columns_num)
 
 def _get_Windows_terminal_columns():
-    content = execute_shell_command_with_output('mode con').split() 
+    content = SystemUtils.execute_shell_command_with_output('mode con').split() 
     columns_num_position = content.index('Columns:') + 1 
     columns_num = content[columns_num_position]
     return int(columns_num)
@@ -51,22 +74,15 @@ def _get_terminal_columns():
 
 def get_fit_terminal_columns():
     terminal_columns = _get_terminal_columns()
-    # For example: \r\033[K in printing makes the timing info have more chrs 
+    # For example: \r\033[K in printing makes the timing info have more chrs
     # and dont fit the terminal culumns
     _CHRS_COLOR_NUM = 22 # 5 (Fore.BLACK) + 5 (Fore.RESET) + 4 (Style.BRIGHT) + 8 (Style.RESET_ALL)x2
     # to make sure audio name just reach the verge of terminal (dont break line)
     return terminal_columns - _CHRS_COLOR_NUM
 
-def execute_shell_command(command):
-    subprocess.call(command, shell=True)
-    return None 
-
-def execute_shell_command_with_output(command):
-    return subprocess.check_output(command, shell=True).decode()
-
 def _get_file_extension(file_path):
     return os.path.splitext(os.path.basename(file_path))[-1]
- 
+
 def is_audio(path):
     file_ext = _get_file_extension(path)
     return file_ext in (AudioType.MP3, AudioType.WAVE, AudioType.M4A)
@@ -85,18 +101,6 @@ def get_audio_length(audio):
         return round(audio_length) + 1
     return round(audio_length) 
 
-def sleep():
-    if is_macOS():
-        execute_shell_command('pmset sleepnow')
-    elif is_Windows():
-        execute_shell_command('shutdown.exe -s -t 00')
-
-def clear_screen():
-    if is_macOS():
-        execute_shell_command('clear')
-    elif is_Windows():
-        execute_shell_command('cls')
-
 def _format_seconds(seconds):
     return f'00:{str(seconds).zfill(2)}'
 
@@ -111,7 +115,7 @@ def _format_hours(seconds):
     minute = leftover_seconds // 60
     second = leftover_seconds % 60
     return f'{str(hour).zfill(2)}:{str(minute).zfill(2)}:{str(second).zfill(2)}'
-    
+
 def convert_seconds(seconds):
     if seconds < 60:
         return _format_seconds(seconds)
