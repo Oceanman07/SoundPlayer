@@ -3,7 +3,7 @@ from colorama import Fore, Style
 
 from .sound_player import SoundPlayer
 from .utils import SystemUtils
-from .elements import KeyPress, RANGE_SPACE_TO_AUDIO_NAME, UP_FRONT_LINE, LINE_FLUST
+from .elements import KeyPress, RANGE_SPACE_TO_AUDIO_NAME, LINE_FLUST
 from .pid import get_current_window_pid, get_current_tab_pid, mark_current_tab, is_playing_window, is_playing_tab
 
 class KeyboardController:
@@ -30,7 +30,6 @@ class KeyboardController:
             self.__sound_player.quit(True)
         self.__stop_listener()
         print(LINE_FLUST, end='')
-        print(UP_FRONT_LINE, end='')
 
     def __key_right(self):
         self.__sound_player.play_next_audio()
