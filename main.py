@@ -17,15 +17,15 @@ from src.youtube import find_url_from_yt_title, download_audio_from_yt
 def parse_args():
     parser = argparse.ArgumentParser(
         description=
-    '''How to play:\n\
-    [key.space]: pause and resume\n\
-    [key.right]: play the next audio\n\
-    [key.left]: play the previous audio\n\
-    [p]: show current audio position\n\
-    [s]: shuffel audio positions\n\
-    [r]: remove current audio\n\
-    [c]: clear screen\n\
-    [key.enter]: quit''',
+    '''Controls:\n\
+  [ENTER] = quit\n\
+  [SPACE] = pause and resume\n\
+  [RIGHT] = play the next audio\n\
+  [LEFT]  = play the previous audio\n\
+  [p]     = show current audio position\n\
+  [s]     = shuffel audio positions\n\
+  [r]     = remove current audio\n\
+  [c]     = clear screen\n''',
         formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument('-d', '--dir', dest='dir_path', help="Directory path containing audio files")
