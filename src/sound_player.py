@@ -1,17 +1,20 @@
 import os
 import io
-import random 
+import random
 import threading
 
 import pygame
 from colorama import Fore, Style
 
-from .system import is_macOS, is_Windows
-from .elements import RANGE_SPACE_TO_AUDIO_NAME, LINE_FLUST
-from .utils import SystemUtils, get_fit_terminal_columns, convert_seconds, get_audio_length
+from .system import is_Windows
+from .elements import RANGE_SPACE_TO_AUDIO_NAME, LINE_FLUST, FORE_BLACK
+from .utils import (
+    SystemUtils,
+    get_fit_terminal_columns,
+    convert_seconds,
+    get_audio_length,
+)
 
-
-FORE_BLACK = Fore.BLACK if is_macOS() else Fore.LIGHTBLACK_EX
 
 class SoundManager:
     def __init__(self):
@@ -20,7 +23,7 @@ class SoundManager:
 
     @staticmethod
     def _load_audio_into_memory(audio):
-        with open(audio, 'rb') as f:
+        with open(audio, "rb") as f:
             audio_data = f.read()
         return io.BytesIO(audio_data)
 
@@ -48,6 +51,7 @@ class SoundManager:
     def quit_mixer(self):
         pygame.mixer.quit()
 
+
 class SoundPlayer(SoundManager):
     def __init__(self, repeat_times, allow_sleep):
         super().__init__()
@@ -61,8 +65,10 @@ class SoundPlayer(SoundManager):
         self.__quit_timer = None
         self.__is_waiting_for_repeating = False
         self.__is_final_song = False
-        self.__current_audio_path = '' # only playing a single audio file or yt audio file using this var
-        self.__current_audio_name = ''
+        self.__current_audio_path = (
+            ""  # only playing a single audio file or yt audio file using this var
+        )
+        self.__current_audio_name = ""
         self.__current_audio_position = 0
         self.__current_audio_length = 0
         self.__current_playing_time = 0
@@ -85,17 +91,21 @@ class SoundPlayer(SoundManager):
         return self.__is_playing
 
     def __update_play_time(self):
-        self.__the_rest_of_current_audio_length = self.__the_rest_of_current_audio_length - 1
+        self.__the_rest_of_current_audio_length = (
+            self.__the_rest_of_current_audio_length - 1
+        )
         self.__current_playing_time = self.__current_playing_time + 1
 
     def __print_timing_info(self, is_pausing=False):
         if not is_pausing:
-            logger = f'{LINE_FLUST}{FORE_BLACK}{(convert_seconds(self.__current_playing_time))}/{convert_seconds(self.__current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.__current_audio_name}{Style.RESET_ALL}'
+            logger = f"{LINE_FLUST}{FORE_BLACK}{(convert_seconds(self.__current_playing_time))}/{convert_seconds(self.__current_audio_length)}{Style.BRIGHT}{Fore.RESET} {self.__current_audio_name}{Style.RESET_ALL}"
         else:
-            blank_space_from_pausing_to_audio_name = (RANGE_SPACE_TO_AUDIO_NAME-len('pause')) * " "
-            logger = f'{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{FORE_BLACK}{blank_space_from_pausing_to_audio_name}{self.__current_audio_name}'
+            blank_space_from_pausing_to_audio_name = (
+                RANGE_SPACE_TO_AUDIO_NAME - len("pause")
+            ) * " "
+            logger = f"{LINE_FLUST}{Style.BRIGHT}{Fore.RESET}Pause{Style.RESET_ALL}{FORE_BLACK}{blank_space_from_pausing_to_audio_name}{self.__current_audio_name}"
 
-        print(logger, end='', flush=True)
+        print(logger, end="", flush=True)
 
     def __load_timing(self):
         if self.is_paused():
@@ -104,23 +114,31 @@ class SoundPlayer(SoundManager):
             self.__update_play_time()
             self.__print_timing_info()
 
-        self.__load_timing_timer = threading.Timer(interval=1, function=self.__load_timing)
+        self.__load_timing_timer = threading.Timer(
+            interval=1, function=self.__load_timing
+        )
         self.__load_timing_timer.start()
 
     def __set_current_audio_name(self, audio_path):
         audio_name = os.path.basename(audio_path)
         if len(audio_name) >= self.__fit_terminal_columns:
-            self.__current_audio_name = audio_name[:self.__fit_terminal_columns] + '...'
+            self.__current_audio_name = (
+                audio_name[: self.__fit_terminal_columns] + "..."
+            )
         else:
             self.__current_audio_name = audio_name
 
     def __init_new_info_audio_track(self, audio_path):
         self.__current_audio_path = audio_path
-        self.__current_audio_length = self.__the_rest_of_current_audio_length = get_audio_length(audio_path)
+        self.__current_audio_length = self.__the_rest_of_current_audio_length = (
+            get_audio_length(audio_path)
+        )
         self.__set_current_audio_name(audio_path)
 
     def __trigger_play_next_audio_timer(self, interval):
-        self.__play_next_audio_timer = threading.Timer(interval=interval, function=self.play_next_audio)
+        self.__play_next_audio_timer = threading.Timer(
+            interval=interval, function=self.play_next_audio
+        )
         self.__play_next_audio_timer.start()
 
     def __trigger_quit_timer(self, interval):
@@ -134,7 +152,9 @@ class SoundPlayer(SoundManager):
         if self.__audio_files:
             self.__current_audio_position = 0
             auto_play_next_audio = False if self.audio_files_num == 1 else True
-            self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio)
+            self.play_file(
+                self.__audio_files[self.__current_audio_position], auto_play_next_audio
+            )
         else:
             self.play_file(self.__current_audio_path)
 
@@ -159,19 +179,21 @@ class SoundPlayer(SoundManager):
     def play_mutiple_files(self, audio_files):
         self.__audio_files = audio_files
         auto_play_next_audio = False if self.audio_files_num == 1 else True
-        self.play_file(self.__audio_files[self.__current_audio_position], auto_play_next_audio)
+        self.play_file(
+            self.__audio_files[self.__current_audio_position], auto_play_next_audio
+        )
 
     @staticmethod
     def _cancel_timer(timer):
         if timer is not None:
             if timer.is_alive():
                 timer.cancel()
-                timer = None 
+                timer = None
 
     def __reset_current_track(self):
         self.reset_pausing()
 
-        self.__current_audio_name = ''
+        self.__current_audio_name = ""
         self.__current_audio_length = 0
         self.__current_playing_time = 0
         self.__the_rest_of_current_audio_length = 0
@@ -220,7 +242,9 @@ class SoundPlayer(SoundManager):
             elif self.__is_waiting_for_repeating:
                 self.__trigger_repeat_timer(self.__the_rest_of_current_audio_length)
             else:
-                self.__trigger_play_next_audio_timer(self.__the_rest_of_current_audio_length)
+                self.__trigger_play_next_audio_timer(
+                    self.__the_rest_of_current_audio_length
+                )
 
     def shuffel_audio_files(self):
         random.shuffle(self.__audio_files)
@@ -232,7 +256,10 @@ class SoundPlayer(SoundManager):
 
     def quit(self, signal_from_keyboard=False):
         if not signal_from_keyboard:
-            print(f"{LINE_FLUST}[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Press 'enter' to quit", end='')
+            print(
+                f"{LINE_FLUST}[{Style.BRIGHT}SoundPlayer{Style.RESET_ALL}]: Press 'enter' to quit",
+                end="",
+            )
 
         self.__is_playing = False
         self.__reset_current_track()

@@ -1,0 +1,85 @@
+import argparse
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="""Controls:\n\
+  [ENTER] = quit\n\
+  [SPACE] = pause and resume\n\
+  [RIGHT] = play the next audio\n\
+  [LEFT]  = play the previous audio\n\
+  [p]     = show current audio position\n\
+  [s]     = shuffel audio positions\n\
+  [r]     = remove current audio\n\
+  [c]     = clear screen\n""",
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+    parser.add_argument(
+        "-d", "--dir", dest="dir_path", help="Directory path containing audio files"
+    )
+    parser.add_argument(
+        "-f", "--file", dest="file_path", help="Path to a single audio file"
+    )
+    parser.add_argument(
+        "-y", "--yt_objc", dest="yt_objc", help="Title or URL of YouTube audio"
+    )
+    parser.add_argument(
+        "-s",
+        "--save-audio",
+        dest="saving_audio",
+        action="store_true",
+        help="Saving the YouTube audio (default delete)",
+    )
+    parser.add_argument(
+        "-m",
+        "--max-files",
+        dest="max_audio_files",
+        type=int,
+        default=10,
+        help="Maximum number of audio files to play (default: 10)",
+    )
+    parser.add_argument(
+        "-r",
+        "--repeat-times",
+        dest="repeat_times",
+        type=int,
+        default=0,
+        help="Repeat times of playing (it will auto save the audio file if playing with Youtube ojbect",
+    )
+    parser.add_argument(
+        "-dp",
+        "--duplicate",
+        dest="allow_duplicate",
+        action="store_true",
+        help="Allow duplicating audio file",
+    )
+    parser.add_argument(
+        "-l",
+        "--sleep",
+        dest="allow_sleep",
+        action="store_true",
+        help="Allow the machine to sleep after playing the final file",
+    )
+
+    args = parser.parse_args()
+    check_args(args, parser)
+
+    return args
+
+
+def check_args(args, parser):
+    main_args = [args.dir_path, args.file_path, args.yt_objc]
+
+    if not any(main_args):
+        parser.error("Either -d/--dir or -f/--file or -y/--yt_objc must be provided")
+
+    if sum([bool(arg) for arg in main_args]) > 1:
+        parser.error(
+            "Only one of -d/--dir or -f/--file or -y/--yt_objc can be provided"
+        )
+
+    if not args.yt_objc and args.saving_audio:
+        parser.error("-s/--save-audio only goes with -y/--yt_objc")
+
+    if args.yt_objc and args.allow_duplicate:
+        parser.error("-d/--duplicate cannot go with -y/--yt_objc")
